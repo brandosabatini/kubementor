@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KubeMentor: Kubernetes YAML, reviewed and explained</title>
+  <meta name="description" content="Paste a Kubernetes manifest. KubeMentor explains it in plain English, finds the mistakes beginners make, maps how traffic flows, and fixes them in one click. Runs entirely in your browser." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script type="module" src="src/ui/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to review</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="KubeMentor home">
+      <img src="assets/logo.svg" alt="" width="40" height="40" />
+      <div>
+        <h1>KubeMentor</h1>
+        <p>Your Kubernetes YAML, reviewed and explained like a mentor would.</p>
+      </div>
+    </a>
+    <span class="spacer"></span>
+    <span class="pill" title="Nothing is uploaded. There is no server.">🔒 Runs 100% in your browser</span>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false">🌙 Dark</button>
+  </header>
+
+  <main class="layout" id="main">
+    <section class="panel" aria-labelledby="editor-title">
+      <div class="panel-head">
+        <h2 id="editor-title">Your manifest</h2>
+        <div class="toolbar">
+          <label class="field" for="sample">Example
+            <select id="sample"></select>
+          </label>
+          <label class="btn" for="file-input" tabindex="0" role="button" id="upload-btn">⬆ Open file</label>
+          <input id="file-input" type="file" accept=".yaml,.yml,.json,text/yaml,application/json" class="sr-only" tabindex="-1" />
+          <button class="btn" id="share-btn" type="button">🔗 Share link</button>
+          <button class="btn" id="clear-btn" type="button">Clear</button>
+        </div>
+      </div>
+      <p class="sample-desc" id="sample-desc"></p>
+      <div class="editor">
+        <pre class="gutter" id="gutter" aria-hidden="true">1</pre>
+        <textarea id="yaml" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kubernetes YAML" aria-describedby="editor-hint status"></textarea>
+      </div>
+      <p class="sr-only" id="editor-hint">Tab inserts two spaces. Press Escape, then Tab, to leave the editor.</p>
+      <div class="status" id="status" role="status"></div>
+    </section>
+
+    <section class="panel" id="results" aria-label="Review">
+      <div class="summary">
+        <div class="ring" id="ring">
+          <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+            <circle class="ring-track" cx="52" cy="52" r="44" fill="none" stroke-width="10" />
+            <circle class="ring-bar" id="ring-bar" cx="52" cy="52" r="44" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" />
+          </svg>
+          <div class="value"><span><span id="score">–</span><small>/ 100</small></span></div>
+        </div>
+        <div>
+          <h2 id="grade">Paste a manifest</h2>
+          <p id="grade-sub">KubeMentor checks it the moment you type.</p>
+          <div class="chips" id="chips"></div>
+          <button class="btn primary" id="fix-all" type="button" disabled>✨ Fix automatically</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Results">
+        <button class="tab" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="true">Review<span class="count" id="count-review">0</span></button>
+        <button class="tab" role="tab" id="tab-explain" aria-controls="panel-explain" aria-selected="false" tabindex="-1">Explain</button>
+        <button class="tab" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="false" tabindex="-1">Traffic map</button>
+        <button class="tab" role="tab" id="tab-changes" aria-controls="panel-changes" aria-selected="false" tabindex="-1">Changes<span class="count" id="count-changes">0</span></button>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-review" aria-labelledby="tab-review" tabindex="0"></div>
+      <div class="tabpanel" role="tabpanel" id="panel-explain" aria-labelledby="tab-explain" tabindex="0" hidden></div>
+      <div class="tabpanel" role="tabpanel" id="panel-map" aria-labelledby="tab-map" tabindex="0" hidden></div>
+      <div class="tabpanel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span><button type="button" id="toast-action" hidden>Undo</button></div>
+  <div class="sr-only" aria-live="polite" id="announcer"></div>
+
+  <footer class="site">
+    KubeMentor is open source (MIT) · Built for LaunchPad Hacks 2026 ·
+    <a href="https://github.com/brandosabatini/kubementor">Source code</a> ·
+    Not affiliated with the Kubernetes project or the Linux Foundation.
+  </footer>
+</body>
+</html>

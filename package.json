@@ -1,0 +1,22 @@
+{
+  "name": "kubementor",
+  "version": "1.0.0",
+  "description": "Paste a Kubernetes manifest: get a plain-English explanation, a review of beginner mistakes, a traffic map, and one-click fixes. Runs entirely in the browser.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Brando Marzio Sabatini",
+  "repository": { "type": "git", "url": "https://github.com/brandosabatini/kubementor.git" },
+  "bin": { "kubementor": "bin/kubementor.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:e2e",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.49.0"
+  }
+}
