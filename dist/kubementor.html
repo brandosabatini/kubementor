@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KubeMentor: Kubernetes YAML, reviewed and explained</title>
+  <meta name="description" content="Paste a Kubernetes manifest. KubeMentor explains it in plain English, finds the mistakes beginners make, maps how traffic flows, and fixes them in one click. Runs entirely in your browser." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ohh9nlU8jr2L6S/mDF2ljXxM7edOadb+Cwxx0J8Snbo='; style-src 'sha256-RZzC1hlnKlRBnCjSYb+wSvoHjwFLQGO32r6oOKY0/BQ='; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJLdWJlTWVudG9yIGxvZ28iPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzViOGNmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMmMzYTYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxwYXRoIGQ9Ik0xMiA2aDQwYTggOCAwIDAgMSA4IDh2MjZhOCA4IDAgMCAxLTggOEgzMGwtMTIgMTB2LTEwaC02YTggOCAwIDAgMS04LThWMTRhOCA4IDAgMCAxIDgtOHoiIGZpbGw9InVybCgjZykiLz4KICA8cGF0aCBkPSJNMjAgMTdjLTQgMC01IDItNSA1djNjMCAyLTEgMy0zIDMgMiAwIDMgMSAzIDN2M2MwIDMgMSA1IDUgNU00NCAxN2M0IDAgNSAyIDUgNXYzYzAgMiAxIDMgMyAzLTIgMC0zIDEtMyAzdjNjMCAzLTEgNS01IDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMjQgMjhsNiA2IDExLTEyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=" type="image/svg+xml" />
+  <style>:root {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --panel-2: #f0f3f9;
+  --text: #182033;
+  --muted: #56607a;
+  --border: #dbe1ec;
+  --accent: #3a6df0;
+  --accent-text: #ffffff;
+  --accent-2: #12927b;
+  --error: #c62f3c;
+  --error-bg: #fdecee;
+  --warning: #9a5b00;
+  --warning-bg: #fff4dd;
+  --info: #2f5fb3;
+  --info-bg: #e8f0ff;
+  --good: #0b6b49;
+  --good-bg: #e3f6ee;
+  --code-bg: #0f1626;
+  --code-text: #dfe7f7;
+  --gutter: #93a0bd;
+  --add-bg: rgba(46, 160, 67, 0.18);
+  --del-bg: rgba(248, 81, 73, 0.18);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --radius: 14px;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --panel: #121a2c;
+  --panel-2: #18223a;
+  --text: #e6ebf5;
+  --muted: #a3aec8;
+  --border: #26324d;
+  --accent: #7c9dff;
+  --accent-text: #0b1120;
+  --accent-2: #3dd6b5;
+  --error: #ff8a94;
+  --error-bg: #3a1820;
+  --warning: #ffc25c;
+  --warning-bg: #3a2b10;
+  --info: #9cbcff;
+  --info-bg: #17284a;
+  --good: #5fe0a8;
+  --good-bg: #123327;
+  --code-bg: #0a0f1c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 var(--sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+a { color: var(--accent); }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.skip-link { position: absolute; left: -999px; top: 8px; background: var(--panel); padding: 8px 12px; border-radius: 8px; z-index: 10; }
+.skip-link:focus { left: 8px; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+.brand img { width: 40px; height: 40px; }
+.brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+.brand p { margin: 0; color: var(--muted); font-size: 13px; }
+.topbar .spacer { flex: 1; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: var(--good-bg); color: var(--good); font-size: 13px; font-weight: 600;
+}
+.icon-btn {
+  border: 1px solid var(--border); background: var(--panel-2); border-radius: 10px; padding: 7px 10px; cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--accent); }
+
+/* ---------- Layout ---------- */
+.layout {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px;
+  padding: 20px 24px; max-width: 1600px; width: 100%; margin: 0 auto;
+}
+@media (max-width: 1080px) { .layout { grid-template-columns: 1fr; } }
+.panel {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+  display: flex; flex-direction: column; min-width: 0;
+}
+.panel-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.panel-head h2 { font-size: 15px; margin: 0; }
+
+/* ---------- Editor ---------- */
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%; }
+.toolbar label.field { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+select { border: 1px solid var(--border); background: var(--panel-2); border-radius: 10px; padding: 7px 10px; max-width: 250px; }
+.btn {
+  border: 1px solid var(--border); background: var(--panel-2); border-radius: 10px; padding: 7px 12px;
+  cursor: pointer; font-weight: 600; font-size: 14px; display: inline-flex; gap: 6px; align-items: center;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.sample-desc { margin: 0; padding: 10px 16px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--panel-2); }
+.editor {
+  position: relative; display: grid; grid-template-columns: auto 1fr; background: var(--code-bg); color: var(--code-text);
+  font: 13.5px/1.6 var(--mono); flex: 1; min-height: 520px; border-radius: 0 0 var(--radius) var(--radius); overflow: hidden;
+}
+.gutter {
+  margin: 0; padding: 14px 10px 14px 14px; text-align: right; color: var(--gutter); user-select: none;
+  overflow: hidden; font: inherit; white-space: pre; min-width: 3.2em;
+}
+.gutter .err { color: #ff8a94; font-weight: 700; }
+.editor textarea {
+  margin: 0; border: 0; resize: none; background: transparent; color: inherit; font: inherit; padding: 14px 14px 14px 8px;
+  outline: none; white-space: pre; overflow: auto; tab-size: 2; min-height: 520px; height: 100%;
+}
+.editor textarea:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.status { padding: 8px 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--border); display: flex; gap: 10px; flex-wrap: wrap; }
+.status .bad { color: var(--error); font-weight: 600; }
+.status button.linkish { background: none; border: 0; color: var(--error); text-decoration: underline; cursor: pointer; padding: 0; font-weight: 600; }
+
+/* ---------- Summary ---------- */
+.summary { display: grid; grid-template-columns: auto 1fr; gap: 18px; padding: 18px; align-items: center; border-bottom: 1px solid var(--border); }
+.ring { width: 104px; height: 104px; position: relative; }
+.ring svg { transform: rotate(-90deg); }
+.ring .value { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+.ring .value small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0; text-align: center; margin-top: -6px; }
+.ring-track { stroke: var(--panel-2); }
+.ring-bar { transition: stroke-dashoffset 600ms ease, stroke 300ms; }
+.tone-good { color: var(--good); stroke: var(--good); }
+.tone-ok { color: var(--info); stroke: var(--info); }
+.tone-warn { color: var(--warning); stroke: var(--warning); }
+.tone-bad { color: var(--error); stroke: var(--error); }
+.summary h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.01em; }
+.summary p { margin: 0 0 10px; color: var(--muted); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.chip { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-flex; gap: 6px; align-items: center; }
+.chip.error { background: var(--error-bg); color: var(--error); }
+.chip.warning { background: var(--warning-bg); color: var(--warning); }
+.chip.info { background: var(--info-bg); color: var(--info); }
+
+/* ---------- Tabs ---------- */
+.tabs { display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tab {
+  border: 0; background: none; padding: 10px 14px; border-bottom: 3px solid transparent; cursor: pointer; font-weight: 600; color: var(--muted);
+  white-space: nowrap;
+}
+.tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.tab .count { font-size: 12px; background: var(--panel-2); border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+.tabpanel { padding: 16px; overflow: auto; max-height: calc(100vh - 330px); min-height: 360px; }
+@media (max-width: 1080px) { .tabpanel { max-height: none; } }
+
+/* ---------- Findings ---------- */
+.finding {
+  border: 1px solid var(--border); border-left: 5px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+  background: var(--panel);
+}
+.finding.error { border-left-color: var(--error); }
+.finding.warning { border-left-color: var(--warning); }
+.finding.info { border-left-color: var(--info); }
+.finding header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.finding h3 { margin: 0; font-size: 15px; }
+.sev { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 6px; }
+.sev.error { background: var(--error-bg); color: var(--error); }
+.sev.warning { background: var(--warning-bg); color: var(--warning); }
+.sev.info { background: var(--info-bg); color: var(--info); }
+.res-link {
+  margin-left: auto; font: 12.5px var(--mono); background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px;
+  padding: 2px 8px; cursor: pointer; color: var(--muted);
+}
+.res-link:hover { color: var(--accent); border-color: var(--accent); }
+.finding .msg { margin: 8px 0; }
+.finding details { margin: 6px 0; }
+.finding summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; }
+.finding .why { margin: 6px 0 0; color: var(--muted); }
+.finding .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.finding .note { font-size: 13px; color: var(--muted); }
+.category { font-size: 12px; color: var(--muted); }
+.empty { text-align: center; padding: 40px 16px; color: var(--muted); }
+.empty .big { font-size: 42px; }
+.empty h3 { color: var(--text); margin: 8px 0; }
+.parse-errors { background: var(--error-bg); color: var(--error); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.parse-errors ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* ---------- Explain ---------- */
+.res-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+.res-card header { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.kind { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: var(--info-bg); color: var(--info); }
+.res-card h3 { margin: 0; font: 600 15px var(--mono); }
+.res-card .what { color: var(--muted); margin: 8px 0; }
+.res-card ul { margin: 8px 0; padding-left: 20px; }
+.res-card li { margin: 4px 0; }
+table.fields { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+table.fields th, table.fields td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: top; }
+table.fields code { font: 12.5px var(--mono); word-break: break-all; }
+table.fields td.val { color: var(--muted); font-family: var(--mono); font-size: 12.5px; word-break: break-word; }
+
+/* ---------- Map ---------- */
+.map-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); }
+.map-wrap svg { display: block; width: 100%; height: auto; min-width: 560px; }
+.map-col-title { font: 700 11px var(--sans); fill: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.map-node rect { fill: var(--panel); stroke: var(--border); stroke-width: 1.5; }
+.map-node.missing rect { fill: var(--error-bg); stroke: var(--error); stroke-dasharray: 5 4; }
+.map-node .k { font: 700 11px var(--sans); fill: var(--muted); }
+.map-node .n { font: 600 13px var(--mono); fill: var(--text); }
+.map-node.missing .k, .map-node.missing .n { fill: var(--error); }
+.map-node .bar { stroke: none; }
+.map-edge { fill: none; stroke: var(--accent-2); stroke-width: 2; }
+.map-edge.broken { stroke: var(--error); stroke-dasharray: 6 5; }
+.map-edge-label { font: 600 11px var(--sans); fill: var(--muted); paint-order: stroke; stroke: var(--panel-2); stroke-width: 4px; }
+.map-edge-label.broken { fill: var(--error); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 10px 2px; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.legend i { display: inline-block; width: 26px; height: 0; border-top: 2px solid var(--accent-2); }
+.legend i.broken { border-top: 2px dashed var(--error); }
+.connections { margin: 10px 0 0; padding-left: 20px; font-size: 14px; }
+.connections .broken { color: var(--error); font-weight: 600; }
+
+/* ---------- Diff ---------- */
+.diff { font: 12.5px/1.55 var(--mono); background: var(--code-bg); color: var(--code-text); border-radius: 12px; padding: 10px 0; overflow: auto; }
+.diff div { padding: 0 14px; white-space: pre; }
+.diff .add { background: var(--add-bg); }
+.diff .del { background: var(--del-bg); }
+.diff .add::before { content: "+ "; color: #7ee787; }
+.diff .del::before { content: "- "; color: #ff7b72; }
+.diff .same::before { content: "  "; }
+.diff-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.diff-head .stats { color: var(--muted); font-size: 13px; margin-right: auto; }
+
+/* ---------- Toast & footer ---------- */
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 10px 14px; border-radius: 12px; box-shadow: var(--shadow); display: flex; gap: 12px; align-items: center; z-index: 20;
+  max-width: calc(100vw - 32px);
+}
+.toast[hidden] { display: none; }
+.toast button { background: none; border: 1px solid currentColor; color: inherit; border-radius: 8px; padding: 3px 10px; cursor: pointer; font-weight: 700; }
+footer.site { padding: 14px 24px 24px; color: var(--muted); font-size: 13px; text-align: center; }
+footer.site a { color: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+  
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to review</a>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="KubeMentor home">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJLdWJlTWVudG9yIGxvZ28iPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzViOGNmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMmMzYTYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxwYXRoIGQ9Ik0xMiA2aDQwYTggOCAwIDAgMSA4IDh2MjZhOCA4IDAgMCAxLTggOEgzMGwtMTIgMTB2LTEwaC02YTggOCAwIDAgMS04LThWMTRhOCA4IDAgMCAxIDgtOHoiIGZpbGw9InVybCgjZykiLz4KICA8cGF0aCBkPSJNMjAgMTdjLTQgMC01IDItNSA1djNjMCAyLTEgMy0zIDMgMiAwIDMgMSAzIDN2M2MwIDMgMSA1IDUgNU00NCAxN2M0IDAgNSAyIDUgNXYzYzAgMiAxIDMgMyAzLTIgMC0zIDEtMyAzdjNjMCAzLTEgNS01IDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8cGF0aCBkPSJNMjQgMjhsNiA2IDExLTEyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=" alt="" width="40" height="40" />
+      <div>
+        <h1>KubeMentor</h1>
+        <p>Your Kubernetes YAML, reviewed and explained like a mentor would.</p>
+      </div>
+    </a>
+    <span class="spacer"></span>
+    <span class="pill" title="Nothing is uploaded. There is no server.">🔒 Runs 100% in your browser</span>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-pressed="false">🌙 Dark</button>
+  </header>
+
+  <main class="layout" id="main">
+    <section class="panel" aria-labelledby="editor-title">
+      <div class="panel-head">
+        <h2 id="editor-title">Your manifest</h2>
+        <div class="toolbar">
+          <label class="field" for="sample">Example
+            <select id="sample"></select>
+          </label>
+          <label class="btn" for="file-input" tabindex="0" role="button" id="upload-btn">⬆ Open file</label>
+          <input id="file-input" type="file" accept=".yaml,.yml,.json,text/yaml,application/json" class="sr-only" tabindex="-1" />
+          <button class="btn" id="share-btn" type="button">🔗 Share link</button>
+          <button class="btn" id="clear-btn" type="button">Clear</button>
+        </div>
+      </div>
+      <p class="sample-desc" id="sample-desc"></p>
+      <div class="editor">
+        <pre class="gutter" id="gutter" aria-hidden="true">1</pre>
+        <textarea id="yaml" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kubernetes YAML" aria-describedby="editor-hint status"></textarea>
+      </div>
+      <p class="sr-only" id="editor-hint">Tab inserts two spaces. Press Escape, then Tab, to leave the editor.</p>
+      <div class="status" id="status" role="status"></div>
+    </section>
+
+    <section class="panel" id="results" aria-label="Review">
+      <div class="summary">
+        <div class="ring" id="ring">
+          <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+            <circle class="ring-track" cx="52" cy="52" r="44" fill="none" stroke-width="10" />
+            <circle class="ring-bar" id="ring-bar" cx="52" cy="52" r="44" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" />
+          </svg>
+          <div class="value"><span><span id="score">–</span><small>/ 100</small></span></div>
+        </div>
+        <div>
+          <h2 id="grade">Paste a manifest</h2>
+          <p id="grade-sub">KubeMentor checks it the moment you type.</p>
+          <div class="chips" id="chips"></div>
+          <button class="btn primary" id="fix-all" type="button" disabled>✨ Fix automatically</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Results">
+        <button class="tab" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="true">Review<span class="count" id="count-review">0</span></button>
+        <button class="tab" role="tab" id="tab-explain" aria-controls="panel-explain" aria-selected="false" tabindex="-1">Explain</button>
+        <button class="tab" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="false" tabindex="-1">Traffic map</button>
+        <button class="tab" role="tab" id="tab-changes" aria-controls="panel-changes" aria-selected="false" tabindex="-1">Changes<span class="count" id="count-changes">0</span></button>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-review" aria-labelledby="tab-review" tabindex="0"></div>
+      <div class="tabpanel" role="tabpanel" id="panel-explain" aria-labelledby="tab-explain" tabindex="0" hidden></div>
+      <div class="tabpanel" role="tabpanel" id="panel-map" aria-labelledby="tab-map" tabindex="0" hidden></div>
+      <div class="tabpanel" role="tabpanel" id="panel-changes" aria-labelledby="tab-changes" tabindex="0" hidden></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-text"></span><button type="button" id="toast-action" hidden>Undo</button></div>
+  <div class="sr-only" aria-live="polite" id="announcer"></div>
+
+  <footer class="site">
+    KubeMentor is open source (MIT) · Built for LaunchPad Hacks 2026 ·
+    <a href="https://github.com/brandosabatini/kubementor">Source code</a> ·
+    Not affiliated with the Kubernetes project or the Linux Foundation.
+  </footer>
+<script>(()=>{var G=new Set(["Deployment","StatefulSet","DaemonSet","ReplicaSet","Job","CronJob","Pod"]),Ce=new Set(["Deployment","StatefulSet","DaemonSet","ReplicaSet","Pod"]);function b(e){return e!==null&&typeof e=="object"&&!Array.isArray(e)}function h(e,n,r=void 0){let t=e;for(let i of n){if(t==null)return r;t=t[i]}return t===void 0?r:t}function D(e,n){let r=e;for(let t of n)b(r[t])||(r[t]={}),r=r[t];return r}function T(e){return h(e,["metadata","namespace"])||"default"}function S(e){return h(e,["metadata","name"])||"(unnamed)"}function Z(e){return e==="Pod"?[]:e==="CronJob"?["spec","jobTemplate","spec","template"]:G.has(e)?["spec","template"]:null}function ee(e){let n=Z(e);return n===null?null:[...n,"spec"]}function Y(e){let n=ee(e&&e.kind);if(!n)return null;let r=h(e,n);return b(r)?r:null}function R(e){let n=Z(e&&e.kind);if(!n)return{};let r=h(e,[...n,"metadata","labels"]);return b(r)?r:{}}function F(e,{includeInit:n=!1}={}){let r=Y(e);if(!r)return[];let t=[],i=(a,o)=>{Array.isArray(a)&&a.forEach((s,l)=>{b(s)&&t.push({container:s,index:l,init:o})})};return i(r.containers,!1),n&&i(r.initContainers,!0),t}function Ve(e,n,r=!1){return[...ee(e),r?"initContainers":"containers",n]}function ne(e,n){if(!b(e))return!1;let r=Object.entries(e);return r.length===0?!1:r.every(([t,i])=>b(n)&&String(n[t])===String(i))}function j(e){return!b(e)||Object.keys(e).length===0?"(none)":Object.entries(e).map(([n,r])=>`${n}=${r}`).join(", ")}function We(e){return e.reduce((n,r)=>typeof r=="number"?`${n}[${r}]`:n?`${n}.${r}`:String(r),"")}var C="https://kubernetes.io/docs";function Ge(e){if(typeof e!="string"||e.trim()==="")return{kind:"missing"};if(e.includes("@"))return{kind:"digest"};let n=e.slice(e.lastIndexOf("/")+1),r=n.indexOf(":");if(r===-1)return{kind:"none"};let t=n.slice(r+1);return t==="latest"?{kind:"latest"}:{kind:"pinned",tag:t}}function gr(e){if(typeof e=="number")return e;let n=/^(\d+(?:\.\d+)?)(Ki|Mi|Gi|Ti|k|M|G|T)?$/.exec(String(e||"").trim());if(!n)return null;let r={Ki:2**10,Mi:2**20,Gi:2**30,Ti:2**40,k:1e3,M:1e6,G:1e9,T:1e12}[n[2]]||1;return Number(n[1])*r}function yr(e){let n=gr(e);return n===null?e||"256Mi":`${Math.max(256,Math.ceil(n*2/2**20))}Mi`}var xr=/(pass(word)?|passwd|pwd|secret|token|api[_-]?key|private[_-]?key|credentials?|access[_-]?key)/i;function br(e){if(typeof e!="string")return!1;let n=e.replace(/\s+/g,"");return n.length%4===0&&/^[A-Za-z0-9+/]*={0,2}$/.test(n)}function ze(e,n){return e.resources.filter(r=>G.has(r.obj.kind)&&T(r.obj)===n)}function me(e,n,r,t){return e.resources.find(i=>i.obj.kind===n&&S(i.obj)===r&&T(i.obj)===t)}function vr(e){let n=h(e,["spec","selector","matchLabels"]);return e.kind!=="Pod"&&b(n)&&Object.keys(n).length>0?n:R(e)}function kr(e){let n=[],r=[];return F(e).forEach(({container:t})=>{(Array.isArray(t.ports)?t.ports:[]).forEach(i=>{b(i)&&(i.containerPort!==void 0&&n.push(Number(i.containerPort)),i.name&&r.push(String(i.name)))})}),{numbers:n,names:r}}function Je(e){let n=(Array.isArray(e.ports)?e.ports:[]).find(r=>b(r)&&r.containerPort!==void 0);return n?Number(n.containerPort):null}function ae(e){let n=[],r=(t,i)=>{if(b(t)){if(b(t.service)){let a=b(t.service.port)?t.service.port:{};n.push({service:t.service.name,portNumber:a.number,portName:a.name,path:i,shape:"v1"})}else if(t.serviceName){let a=t.servicePort;n.push({service:t.serviceName,portNumber:typeof a=="number"?a:void 0,portName:typeof a=="string"?a:void 0,path:i,shape:"v1beta1"})}}};return r(h(e,["spec","defaultBackend"]),["spec","defaultBackend"]),r(h(e,["spec","backend"]),["spec","backend"]),(h(e,["spec","rules"],[])||[]).forEach((t,i)=>{(h(t,["http","paths"],[])||[]).forEach((a,o)=>{r(b(a)?a.backend:null,["spec","rules",i,"http","paths",o,"backend"])})}),n}function wr(e){if(h(e,["spec","targetCPUUtilizationPercentage"])!==void 0)return!0;let n=h(e,["spec","metrics"]);return!Array.isArray(n)||n.length===0?!0:n.some(r=>b(r)&&r.type==="Resource"&&h(r,["resource","name"])==="cpu")}function $e(e,n){let r=h(n,["spec","scaleTargetRef"],{});return me(e,r.kind,r.name,T(n))}var Ar={Deployment:{old:["extensions/v1beta1","apps/v1beta1","apps/v1beta2"],now:"apps/v1",removed:"1.16",autoFix:!0},DaemonSet:{old:["extensions/v1beta1","apps/v1beta2"],now:"apps/v1",removed:"1.16",autoFix:!0},ReplicaSet:{old:["extensions/v1beta1","apps/v1beta1","apps/v1beta2"],now:"apps/v1",removed:"1.16",autoFix:!0},StatefulSet:{old:["apps/v1beta1","apps/v1beta2"],now:"apps/v1",removed:"1.16",autoFix:!0},Ingress:{old:["extensions/v1beta1","networking.k8s.io/v1beta1"],now:"networking.k8s.io/v1",removed:"1.22",autoFix:!1},CronJob:{old:["batch/v1beta1","batch/v2alpha1"],now:"batch/v1",removed:"1.25",autoFix:!0},PodDisruptionBudget:{old:["policy/v1beta1"],now:"policy/v1",removed:"1.25",autoFix:!0},HorizontalPodAutoscaler:{old:["autoscaling/v2beta1","autoscaling/v2beta2"],now:"autoscaling/v2",removed:"1.26",autoFix:!1}},Pe=new Set(["Deployment","StatefulSet","DaemonSet","ReplicaSet"]);function Qe(e){let n=Z(e.kind),r=D(e,[...n,"metadata"]);(!b(r.labels)||Object.keys(r.labels).length===0)&&(r.labels={app:S(e)}),D(e,["spec","selector"]).matchLabels={...r.labels}}var Ee=[{id:"missing-name",severity:"error",category:"Correctness",title:"Resource has no name",why:"Every object needs metadata.name (or metadata.generateName). The API server rejects objects without one.",docs:`${C}/concepts/overview/working-with-objects/names/`,scope:"resource",check(e){let n=e.obj.metadata;return b(n)&&(n.name||n.generateName)?[]:[{message:`This ${e.obj.kind} has no metadata.name.`,path:["metadata","name"]}]}},{id:"deprecated-api",severity:"error",category:"Correctness",title:"Removed API version",why:"Kubernetes removes beta API versions over time. Manifests that use them fail on current clusters with \u201Cno matches for kind\u201D. Tutorials written before 2020 often still use them.",docs:`${C}/reference/using-api/deprecation-guide/`,scope:"resource",check(e){let n=Ar[e.obj.kind];return!n||!n.old.includes(e.obj.apiVersion)?[]:[{message:`${e.obj.kind} ${e.obj.apiVersion} was removed in Kubernetes ${n.removed}. Use ${n.now}${n.autoFix?"":" (the schema also changed, so this one needs a manual rewrite)"}.`,path:["apiVersion"],data:{now:n.now},fixable:n.autoFix}]},fix(e,n){e.apiVersion=n.now,Pe.has(e.kind)&&!b(h(e,["spec","selector"]))&&Qe(e)},fixLabel:"Upgrade apiVersion"},{id:"missing-selector",severity:"error",category:"Correctness",title:"Missing spec.selector",why:"In apps/v1 the selector is required. It tells the controller which Pods it owns, and it must match the Pod template labels.",docs:`${C}/concepts/workloads/controllers/deployment/#selector`,scope:"resource",check(e){let n=e.obj;return!Pe.has(n.kind)||n.apiVersion!=="apps/v1"?[]:b(h(n,["spec","selector"]))?[]:[{message:`${n.kind} \u201C${S(n)}\u201D has no spec.selector, so the API server will reject it.`,path:["spec","selector"]}]},fix(e){Qe(e)},fixLabel:"Add selector from Pod labels"},{id:"selector-label-mismatch",severity:"error",category:"Correctness",title:"Selector does not match Pod labels",why:"A Deployment only manages Pods whose labels match spec.selector.matchLabels. If the template labels differ, the API server rejects the object (\u201Cselector does not match template labels\u201D).",docs:`${C}/concepts/overview/working-with-objects/labels/`,scope:"resource",check(e){let n=e.obj;if(!Pe.has(n.kind))return[];let r=h(n,["spec","selector","matchLabels"]);if(!b(r)||Object.keys(r).length===0)return[];let t=R(n);return ne(r,t)?[]:[{message:`Selector ${j(r)} does not match Pod template labels ${j(t)}.`,path:[...Z(n.kind),"metadata","labels"]}]},fix(e){let n=D(e,[...Z(e.kind),"metadata"]);n.labels={...b(n.labels)?n.labels:{},...h(e,["spec","selector","matchLabels"])}},fixLabel:"Copy selector labels onto Pods"},{id:"missing-image",severity:"error",category:"Correctness",title:"Container has no image",why:"Each container must say which container image to run.",docs:`${C}/concepts/containers/images/`,scope:"container",includeInit:!0,check(e,n,r,t){return Ge(e.image).kind!=="missing"?[]:[{message:`Container \u201C${e.name||t.index}\u201D has no image.`,path:[...t.path,"image"]}]}},{id:"invalid-base64-secret",severity:"error",category:"Correctness",title:"Secret data is not base64",why:"Values under a Secret\u2019s data: field must be base64-encoded. Plain text there is rejected. Use stringData: for plain values and Kubernetes encodes them for you.",docs:`${C}/concepts/configuration/secret/#editing-a-secret`,scope:"resource",check(e){let n=e.obj;if(n.kind!=="Secret"||!b(n.data))return[];let r=Object.entries(n.data).filter(([,t])=>!br(String(t)));return r.length===0?[]:[{message:`Secret \u201C${S(n)}\u201D has ${r.length===1?"a value":`${r.length} values`} under data: that ${r.length===1?"is":"are"} not base64 (${r.map(([t])=>t).join(", ")}).`,path:["data"],data:{keys:r.map(([t])=>t)}}]},fix(e,n){e.stringData=b(e.stringData)?e.stringData:{},n.keys.forEach(r=>{e.stringData[r]=String(e.data[r]),delete e.data[r]}),Object.keys(e.data).length===0&&delete e.data},fixLabel:"Move values to stringData"},{id:"service-selects-nothing",severity:"error",category:"Networking",title:"Service routes to no Pods",why:"A Service sends traffic to Pods whose labels match its selector. One typo in a label means the Service has zero endpoints and every request fails, with no error at deploy time.",docs:`${C}/concepts/services-networking/service/#defining-a-service`,scope:"resource",check(e,n){let r=e.obj;if(r.kind!=="Service"||h(r,["spec","type"])==="ExternalName")return[];let t=h(r,["spec","selector"]);if(!b(t)||Object.keys(t).length===0)return[];let i=ze(n,T(r));if(i.length===0)return[];if(i.some(l=>ne(t,R(l.obj))))return[];let a=l=>{let c=R(l.obj);return Object.keys(t).reduce((u,p)=>u+(p in c?1:0)+(String(c[p])===String(t[p])?2:0),0)},o=[...i].sort((l,c)=>a(c)-a(l))[0],s=vr(o.obj);return[{message:`Service \u201C${S(r)}\u201D selects ${j(t)}, but no Pod in this file has those labels. ${o.obj.kind} \u201C${S(o.obj)}\u201D labels its Pods ${j(R(o.obj))}.`,path:["spec","selector"],data:{labels:s,workload:S(o.obj)},fixable:Object.keys(s).length>0}]},fix(e,n){e.spec.selector={...n.labels}},fixLabel:"Point selector at the matching Pods"},{id:"service-target-port",severity:"warning",category:"Networking",title:"Service targetPort is not a container port",why:"targetPort is the port on the Pod that receives traffic. If nothing listens there, connections are refused even though the Service looks healthy. When targetPort is omitted it defaults to port.",docs:`${C}/concepts/services-networking/service/#field-spec-ports`,scope:"resource",check(e,n){let r=e.obj;if(r.kind!=="Service")return[];let t=h(r,["spec","selector"]);if(!b(t)||Object.keys(t).length===0)return[];let i=ze(n,T(r)).filter(l=>ne(t,R(l.obj)));if(i.length===0)return[];let a={numbers:[],names:[]};if(i.forEach(l=>{let c=kr(l.obj);a.numbers.push(...c.numbers),a.names.push(...c.names)}),a.numbers.length===0)return[];let o=[...new Set(a.numbers)],s=[];return(h(r,["spec","ports"],[])||[]).forEach((l,c)=>{if(!b(l))return;let u=l.targetPort!==void 0?l.targetPort:l.port,p=typeof u=="string"&&!/^\d+$/.test(u);(p?a.names.includes(u):o.includes(Number(u)))||s.push({message:`Port ${l.port} forwards to ${p?`named port \u201C${u}\u201D`:`targetPort ${u}`}, but the Pods only declare ${o.join(", ")}.`,path:["spec","ports",c,"targetPort"],data:{i:c,port:o[0]},fixable:o.length===1,severity:p?"error":void 0})}),s},fix(e,n){e.spec.ports[n.i].targetPort=n.port},fixLabel:"Use the container\u2019s port"},{id:"ingress-path-type",severity:"error",category:"Networking",title:"Ingress path has no pathType",why:"In networking.k8s.io/v1 every path must say how it is matched: Prefix, Exact or ImplementationSpecific. Without it the Ingress is rejected.",docs:`${C}/concepts/services-networking/ingress/#path-types`,scope:"resource",check(e){let n=e.obj;if(n.kind!=="Ingress"||n.apiVersion!=="networking.k8s.io/v1")return[];let r=[];return(h(n,["spec","rules"],[])||[]).forEach((t,i)=>{(h(t,["http","paths"],[])||[]).forEach((a,o)=>{b(a)&&!a.pathType&&r.push({message:`Path \u201C${a.path||"/"}\u201D has no pathType.`,path:["spec","rules",i,"http","paths",o,"pathType"],data:{ri:i,pi:o}})})}),r},fix(e,n){let r=e.spec.rules[n.ri].http.paths,t=r[n.pi],i="path"in t?{}:{pathType:"Prefix"};Object.keys(t).forEach(a=>{i[a]=t[a],a==="path"&&(i.pathType="Prefix")}),r[n.pi]=i},fixLabel:"Set pathType: Prefix"},{id:"ingress-backend",severity:"error",category:"Networking",title:"Ingress points at the wrong Service port",why:"An Ingress forwards to a Service by name and port. The port must be one the Service exposes (its port, not the container\u2019s targetPort), otherwise the controller returns 503.",docs:`${C}/concepts/services-networking/ingress/#the-ingress-resource`,scope:"resource",check(e,n){let r=e.obj;if(r.kind!=="Ingress")return[];let t=[];return ae(r).forEach(i=>{let a=me(n,"Service",i.service,T(r));if(!a){t.push({message:`Backend Service \u201C${i.service}\u201D is not defined in this file. Make sure it exists in namespace \u201C${T(r)}\u201D.`,path:i.path,severity:"warning",title:"Ingress backend Service not found"});return}let o=(h(a.obj,["spec","ports"],[])||[]).filter(b);(i.portName!==void 0?o.some(l=>l.name===i.portName):o.some(l=>Number(l.port)===Number(i.portNumber)))||o.length===0||t.push({message:`Ingress sends traffic to \u201C${i.service}\u201D on port ${i.portName||i.portNumber}, but that Service exposes ${o.map(l=>l.port).join(", ")}.`,path:i.path,data:{path:i.path,port:Number(o[0].port)},fixable:o.length===1&&i.shape==="v1"})}),t},fix(e,n){let r=h(e,n.path);r.service.port={number:n.port}},fixLabel:"Use the Service\u2019s port"},{id:"hpa-target-missing",severity:"warning",category:"Scaling",title:"Autoscaler target not found",why:"scaleTargetRef must name an existing Deployment or StatefulSet in the same namespace, with the exact kind and name.",docs:`${C}/tasks/run-application/horizontal-pod-autoscale/`,scope:"resource",check(e,n){let r=e.obj;if(r.kind!=="HorizontalPodAutoscaler"||$e(n,r))return[];let t=h(r,["spec","scaleTargetRef"],{});return[{message:`scaleTargetRef points at ${t.kind||"?"} \u201C${t.name||"?"}\u201D, which is not in this file.`,path:["spec","scaleTargetRef"]}]}},{id:"hpa-needs-cpu-requests",severity:"error",category:"Scaling",title:"Autoscaler cannot read CPU usage",why:"CPU utilization is measured as a percentage of the container\u2019s CPU request. Without requests.cpu the HPA reports <unknown> and never scales.",docs:`${C}/tasks/run-application/horizontal-pod-autoscale/#how-does-a-horizontalpodautoscaler-work`,scope:"resource",check(e,n){let r=e.obj;if(r.kind!=="HorizontalPodAutoscaler"||!wr(r))return[];let t=$e(n,r);if(!t)return[];let i=F(t.obj).filter(({container:a})=>h(a,["resources","requests","cpu"])===void 0);return i.length===0?[]:[{message:`HPA \u201C${S(r)}\u201D scales on CPU, but ${t.obj.kind} \u201C${S(t.obj)}\u201D has no CPU request on ${i.map(a=>`\u201C${a.container.name}\u201D`).join(", ")}.`,path:["spec","scaleTargetRef"],data:{kind:t.obj.kind,name:S(t.obj),namespace:T(t.obj)}}]},fix(e,n,r){let t=me(r,n.kind,n.name,n.namespace);F(t.obj).forEach(({container:i})=>{let a=D(i,["resources","requests"]);a.cpu===void 0&&(a.cpu="100m")})},fixLabel:"Add CPU requests to the target"},{id:"plaintext-secret-env",severity:"error",category:"Security",title:"Password in plain text",why:"Anything in a manifest ends up in Git history, CI logs and `kubectl describe`. Credentials belong in a Secret that the container reads through secretKeyRef.",docs:`${C}/concepts/configuration/secret/#using-secrets-as-environment-variables`,scope:"container",includeInit:!0,check(e,n,r,t){return(Array.isArray(e.env)?e.env:[]).flatMap((a,o)=>b(a)&&typeof a.name=="string"&&xr.test(a.name)&&a.value!==void 0&&a.value!==""?[{message:`Environment variable ${a.name} in \u201C${e.name}\u201D holds its value directly in the manifest.`,path:[...t.path,"env",o],data:{path:[...t.path,"env",o],secret:`${S(n.obj)}-secrets`,key:a.name.toLowerCase().replace(/_/g,"-")}}]:[])},fix(e,n){let r=h(e,n.path.slice(0,-1)),t=r[n.path[n.path.length-1]];r[n.path[n.path.length-1]]={name:t.name,valueFrom:{secretKeyRef:{name:n.secret,key:n.key}}}},fixLabel:"Read it from a Secret",fixNote:e=>`Then create the Secret once, outside Git: kubectl create secret generic ${e.secret} --from-literal=${e.key}=\u2026`},{id:"privileged",severity:"error",category:"Security",title:"Privileged container",why:"A privileged container has almost the same access as root on the node: it can read every other container\u2019s data and escape the sandbox. Very few workloads need it.",docs:`${C}/concepts/security/pod-security-standards/`,scope:"container",includeInit:!0,check(e,n,r,t){return h(e,["securityContext","privileged"])===!0?[{message:`Container \u201C${e.name}\u201D runs privileged.`,path:[...t.path,"securityContext","privileged"],data:{path:t.path}}]:[]},fix(e,n){h(e,n.path).securityContext.privileged=!1},fixLabel:"Set privileged: false"},{id:"host-network",severity:"warning",category:"Security",title:"Pod shares the node\u2019s network",why:"hostNetwork: true puts the Pod directly on the node\u2019s network stack. It can see other traffic and its ports collide with the node\u2019s ports.",docs:`${C}/concepts/security/pod-security-standards/`,scope:"resource",check(e){let n=Y(e.obj);return n&&n.hostNetwork===!0?[{message:`${e.obj.kind} \u201C${S(e.obj)}\u201D uses hostNetwork.`,path:[...ee(e.obj.kind),"hostNetwork"]}]:[]},fix(e){delete Y(e).hostNetwork},fixLabel:"Remove hostNetwork"},{id:"host-path",severity:"warning",category:"Security",title:"Mounts a folder from the node",why:"hostPath volumes expose the node\u2019s filesystem to the container. Use a PersistentVolumeClaim, ConfigMap or emptyDir instead.",docs:`${C}/concepts/storage/volumes/#hostpath`,scope:"resource",check(e){let n=Y(e.obj);return!n||!Array.isArray(n.volumes)?[]:n.volumes.flatMap((r,t)=>b(r)&&b(r.hostPath)?[{message:`Volume \u201C${r.name}\u201D mounts ${r.hostPath.path} from the node.`,path:[...ee(e.obj.kind),"volumes",t]}]:[])}},{id:"run-as-root",severity:"warning",category:"Security",title:"May run as root",why:"Most images run as root unless told otherwise. runAsNonRoot: true makes Kubernetes refuse to start the container as root. Pick an image built for it, such as nginxinc/nginx-unprivileged.",docs:`${C}/tasks/configure-pod-container/security-context/`,scope:"container",check(e,n,r,t){return h(Y(n.obj),["securityContext","runAsNonRoot"])===!0?[]:h(e,["securityContext","runAsNonRoot"])===!0?[]:[{message:`Container \u201C${e.name}\u201D does not set runAsNonRoot.`,path:[...t.path,"securityContext"],data:{path:t.path}}]},fix(e,n){D(h(e,n.path),["securityContext"]).runAsNonRoot=!0},fixLabel:"Set runAsNonRoot: true",fixNote:()=>"Check that the image supports a non-root user."},{id:"privilege-escalation",severity:"info",category:"Security",title:"Privilege escalation not disabled",why:"allowPrivilegeEscalation: false stops a process from gaining more rights than its parent (for example through setuid binaries). It is required by the \u201Crestricted\u201D Pod Security Standard.",docs:`${C}/concepts/security/pod-security-standards/`,scope:"container",check(e,n,r,t){return h(e,["securityContext","allowPrivilegeEscalation"])===!1?[]:[{message:`Container \u201C${e.name}\u201D does not set allowPrivilegeEscalation: false.`,path:[...t.path,"securityContext"],data:{path:t.path}}]},fix(e,n){D(h(e,n.path),["securityContext"]).allowPrivilegeEscalation=!1},fixLabel:"Set allowPrivilegeEscalation: false"},{id:"secret-in-git",severity:"info",category:"Security",title:"Secret values in a manifest",why:"base64 is an encoding, not encryption: anyone who can read this file can read the value. Keep real Secrets out of Git, or use Sealed Secrets / External Secrets.",docs:`${C}/concepts/security/secrets-good-practices/`,scope:"resource",check(e){let n=e.obj;if(n.kind!=="Secret")return[];let r=Object.keys(b(n.data)?n.data:{}).length+Object.keys(b(n.stringData)?n.stringData:{}).length;return r>0?[{message:`Secret \u201C${S(n)}\u201D contains ${r} value${r===1?"":"s"} that anyone with this file can decode.`,path:["data"]}]:[]}},{id:"image-tag",severity:"warning",category:"Reliability",title:"Image tag is not pinned",why:"\u201Clatest\u201D (or no tag) means a different image may be pulled on every restart, so two Pods of the same Deployment can run different code and rollbacks do nothing. Pin a version like nginx:1.27.",docs:`${C}/concepts/containers/images/#image-names`,scope:"container",includeInit:!0,check(e,n,r,t){let i=Ge(e.image);return i.kind!=="latest"&&i.kind!=="none"?[]:[{message:`Container \u201C${e.name}\u201D uses ${e.image}${i.kind==="none"?" (no tag means :latest)":""}.`,path:[...t.path,"image"]}]}},{id:"missing-requests",severity:"warning",category:"Reliability",title:"No resource requests",why:"Requests tell the scheduler how much CPU and memory a container needs. Without them Pods are packed onto full nodes and are the first to be evicted.",docs:`${C}/concepts/configuration/manage-resources-containers/`,scope:"container",check(e,n,r,t){let i=h(e,["resources","requests"],{}),a=["cpu","memory"].filter(o=>!b(i)||i[o]===void 0);return a.length===0?[]:[{message:`Container \u201C${e.name}\u201D has no ${a.join(" or ")} request.`,path:[...t.path,"resources","requests"],data:{path:t.path}}]},fix(e,n){let r=D(h(e,n.path),["resources","requests"]);r.cpu===void 0&&(r.cpu="100m"),r.memory===void 0&&(r.memory="128Mi")},fixLabel:"Add starter requests (100m CPU, 128Mi)",fixNote:()=>"These are starting values. Measure real usage with kubectl top pod and adjust."},{id:"missing-memory-limit",severity:"warning",category:"Reliability",title:"No memory limit",why:"Without a memory limit one leaking container can use all the memory on a node and get other Pods killed. With a limit, only the leaking container restarts.",docs:`${C}/concepts/configuration/manage-resources-containers/#requests-and-limits`,scope:"container",check(e,n,r,t){return h(e,["resources","limits","memory"])!==void 0?[]:[{message:`Container \u201C${e.name}\u201D has no memory limit.`,path:[...t.path,"resources","limits"],data:{path:t.path}}]},fix(e,n){let r=h(e,n.path),t=h(r,["resources","requests","memory"]);D(r,["resources","limits"]).memory=yr(t)},fixLabel:"Add a memory limit"},{id:"missing-readiness-probe",severity:"warning",category:"Reliability",title:"No readiness probe",why:"Without a readiness probe a Pod receives traffic as soon as the process starts, before the app is ready. During every rollout some users get errors.",docs:`${C}/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/`,scope:"container",check(e,n,r,t){if(!Ce.has(n.obj.kind)||b(e.readinessProbe))return[];let i=Je(e);return[{message:`Container \u201C${e.name}\u201D has no readinessProbe.`,path:[...t.path,"readinessProbe"],data:{path:t.path,port:i},fixable:i!==null}]},fix(e,n){h(e,n.path).readinessProbe={tcpSocket:{port:n.port},initialDelaySeconds:5,periodSeconds:10}},fixLabel:"Add a TCP readiness probe",fixNote:()=>"An HTTP probe on a /healthz endpoint is even better if your app has one."},{id:"missing-liveness-probe",severity:"info",category:"Reliability",title:"No liveness probe",why:"A liveness probe lets Kubernetes restart a container that is stuck (deadlocked, hung) instead of leaving it broken.",docs:`${C}/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/`,scope:"container",check(e,n,r,t){if(!Ce.has(n.obj.kind)||b(e.livenessProbe))return[];let i=Je(e);return[{message:`Container \u201C${e.name}\u201D has no livenessProbe.`,path:[...t.path,"livenessProbe"],data:{path:t.path,port:i},fixable:i!==null}]},fix(e,n){h(e,n.path).livenessProbe={tcpSocket:{port:n.port},initialDelaySeconds:15,periodSeconds:20}},fixLabel:"Add a TCP liveness probe"},{id:"single-replica",severity:"info",category:"Reliability",title:"Only one replica",why:"With a single Pod, any node drain, crash or rollout means downtime. Two or more replicas keep the app up while one is replaced.",docs:`${C}/concepts/workloads/controllers/deployment/#replicas`,scope:"resource",check(e,n){let r=e.obj;if(r.kind!=="Deployment"&&r.kind!=="StatefulSet")return[];let t=h(r,["spec","replicas"]);return t!==void 0&&Number(t)!==1?[]:n.resources.some(a=>a.obj.kind==="HorizontalPodAutoscaler"&&$e(n,a.obj)===e)?[]:[{message:`${r.kind} \u201C${S(r)}\u201D runs ${t===void 0?"the default of 1 replica":"1 replica"}.`,path:["spec","replicas"]}]},fix(e){D(e,["spec"]).replicas=2},fixLabel:"Run 2 replicas"},{id:"missing-reference",severity:"info",category:"Correctness",title:"Refers to something not in this file",why:"The Pod will stay in CreateContainerConfigError or ContainerCreating until this ConfigMap, Secret or volume claim exists. That is fine if you create it separately; just make sure you do.",docs:`${C}/concepts/configuration/configmap/`,scope:"resource",check(e,n){let r=Y(e.obj);if(!r)return[];let t=T(e.obj),i=new Map,a=(o,s)=>{s&&i.set(`${o}/${s}`,{kind:o,name:s})};return F(e.obj,{includeInit:!0}).forEach(({container:o})=>{(Array.isArray(o.env)?o.env:[]).forEach(s=>{a("ConfigMap",h(s,["valueFrom","configMapKeyRef","name"])),a("Secret",h(s,["valueFrom","secretKeyRef","name"]))}),(Array.isArray(o.envFrom)?o.envFrom:[]).forEach(s=>{a("ConfigMap",h(s,["configMapRef","name"])),a("Secret",h(s,["secretRef","name"]))})}),(Array.isArray(r.volumes)?r.volumes:[]).forEach(o=>{a("ConfigMap",h(o,["configMap","name"])),a("Secret",h(o,["secret","secretName"])),a("PersistentVolumeClaim",h(o,["persistentVolumeClaim","claimName"]))}),[...i.values()].filter(o=>!me(n,o.kind,o.name,t)).map(o=>({message:`${e.obj.kind} \u201C${S(e.obj)}\u201D uses ${o.kind} \u201C${o.name}\u201D, which is not defined in this file.`,path:[...ee(e.obj.kind)],id:`${o.kind}/${o.name}`}))}}],Te=Object.fromEntries(Ee.map(e=>[e.id,e]));function Xe(e){return F(e,{includeInit:!0}).map(n=>({...n,path:Ve(e.kind,n.index,n.init)}))}/*! js-yaml 4.1.0 https://github.com/nodeca/js-yaml @license MIT */function mn(e){return typeof e>"u"||e===null}function Sr(e){return typeof e=="object"&&e!==null}function Cr(e){return Array.isArray(e)?e:mn(e)?[]:[e]}function $r(e,n){var r,t,i,a;if(n)for(a=Object.keys(n),r=0,t=a.length;r<t;r+=1)i=a[r],e[i]=n[i];return e}function Pr(e,n){var r="",t;for(t=0;t<n;t+=1)r+=e;return r}function Er(e){return e===0&&Number.NEGATIVE_INFINITY===1/e}var Tr=mn,Lr=Sr,Ir=Cr,Nr=Pr,_r=Er,Or=$r,L={isNothing:Tr,isObject:Lr,toArray:Ir,repeat:Nr,isNegativeZero:_r,extend:Or};function gn(e,n){var r="",t=e.reason||"(unknown reason)";return e.mark?(e.mark.name&&(r+='in "'+e.mark.name+'" '),r+="("+(e.mark.line+1)+":"+(e.mark.column+1)+")",!n&&e.mark.snippet&&(r+=`
+
+`+e.mark.snippet),t+" "+r):t}function le(e,n){Error.call(this),this.name="YAMLException",this.reason=e,this.mark=n,this.message=gn(this,!1),Error.captureStackTrace?Error.captureStackTrace(this,this.constructor):this.stack=new Error().stack||""}le.prototype=Object.create(Error.prototype);le.prototype.constructor=le;le.prototype.toString=function(n){return this.name+": "+gn(this,n)};var O=le;function Le(e,n,r,t,i){var a="",o="",s=Math.floor(i/2)-1;return t-n>s&&(a=" ... ",n=t-s+a.length),r-t>s&&(o=" ...",r=t+s-o.length),{str:a+e.slice(n,r).replace(/\t/g,"\u2192")+o,pos:t-n+a.length}}function Ie(e,n){return L.repeat(" ",n-e.length)+e}function Mr(e,n){if(n=Object.create(n||null),!e.buffer)return null;n.maxLength||(n.maxLength=79),typeof n.indent!="number"&&(n.indent=1),typeof n.linesBefore!="number"&&(n.linesBefore=3),typeof n.linesAfter!="number"&&(n.linesAfter=2);for(var r=/\r?\n|\r|\0/g,t=[0],i=[],a,o=-1;a=r.exec(e.buffer);)i.push(a.index),t.push(a.index+a[0].length),e.position<=a.index&&o<0&&(o=t.length-2);o<0&&(o=t.length-1);var s="",l,c,u=Math.min(e.line+n.linesAfter,i.length).toString().length,p=n.maxLength-(n.indent+u+3);for(l=1;l<=n.linesBefore&&!(o-l<0);l++)c=Le(e.buffer,t[o-l],i[o-l],e.position-(t[o]-t[o-l]),p),s=L.repeat(" ",n.indent)+Ie((e.line-l+1).toString(),u)+" | "+c.str+`
+`+s;for(c=Le(e.buffer,t[o],i[o],e.position,p),s+=L.repeat(" ",n.indent)+Ie((e.line+1).toString(),u)+" | "+c.str+`
+`,s+=L.repeat("-",n.indent+u+3+c.pos)+`^
+`,l=1;l<=n.linesAfter&&!(o+l>=i.length);l++)c=Le(e.buffer,t[o+l],i[o+l],e.position-(t[o]-t[o+l]),p),s+=L.repeat(" ",n.indent)+Ie((e.line+l+1).toString(),u)+" | "+c.str+`
+`;return s.replace(/\n$/,"")}var Rr=Mr,Fr=["kind","multi","resolve","construct","instanceOf","predicate","represent","representName","defaultStyle","styleAliases"],Dr=["scalar","sequence","mapping"];function jr(e){var n={};return e!==null&&Object.keys(e).forEach(function(r){e[r].forEach(function(t){n[String(t)]=r})}),n}function Br(e,n){if(n=n||{},Object.keys(n).forEach(function(r){if(Fr.indexOf(r)===-1)throw new O('Unknown option "'+r+'" is met in definition of "'+e+'" YAML type.')}),this.options=n,this.tag=e,this.kind=n.kind||null,this.resolve=n.resolve||function(){return!0},this.construct=n.construct||function(r){return r},this.instanceOf=n.instanceOf||null,this.predicate=n.predicate||null,this.represent=n.represent||null,this.representName=n.representName||null,this.defaultStyle=n.defaultStyle||null,this.multi=n.multi||!1,this.styleAliases=jr(n.styleAliases||null),Dr.indexOf(this.kind)===-1)throw new O('Unknown kind "'+this.kind+'" is specified for "'+e+'" YAML type.')}var N=Br;function Ze(e,n){var r=[];return e[n].forEach(function(t){var i=r.length;r.forEach(function(a,o){a.tag===t.tag&&a.kind===t.kind&&a.multi===t.multi&&(i=o)}),r[i]=t}),r}function Ur(){var e={scalar:{},sequence:{},mapping:{},fallback:{},multi:{scalar:[],sequence:[],mapping:[],fallback:[]}},n,r;function t(i){i.multi?(e.multi[i.kind].push(i),e.multi.fallback.push(i)):e[i.kind][i.tag]=e.fallback[i.tag]=i}for(n=0,r=arguments.length;n<r;n+=1)arguments[n].forEach(t);return e}function _e(e){return this.extend(e)}_e.prototype.extend=function(n){var r=[],t=[];if(n instanceof N)t.push(n);else if(Array.isArray(n))t=t.concat(n);else if(n&&(Array.isArray(n.implicit)||Array.isArray(n.explicit)))n.implicit&&(r=r.concat(n.implicit)),n.explicit&&(t=t.concat(n.explicit));else throw new O("Schema.extend argument should be a Type, [ Type ], or a schema definition ({ implicit: [...], explicit: [...] })");r.forEach(function(a){if(!(a instanceof N))throw new O("Specified list of YAML types (or a single Type object) contains a non-Type object.");if(a.loadKind&&a.loadKind!=="scalar")throw new O("There is a non-scalar type in the implicit list of a schema. Implicit resolving of such types is not supported.");if(a.multi)throw new O("There is a multi type in the implicit list of a schema. Multi tags can only be listed as explicit.")}),t.forEach(function(a){if(!(a instanceof N))throw new O("Specified list of YAML types (or a single Type object) contains a non-Type object.")});var i=Object.create(_e.prototype);return i.implicit=(this.implicit||[]).concat(r),i.explicit=(this.explicit||[]).concat(t),i.compiledImplicit=Ze(i,"implicit"),i.compiledExplicit=Ze(i,"explicit"),i.compiledTypeMap=Ur(i.compiledImplicit,i.compiledExplicit),i};var Yr=_e,Hr=new N("tag:yaml.org,2002:str",{kind:"scalar",construct:function(e){return e!==null?e:""}}),Kr=new N("tag:yaml.org,2002:seq",{kind:"sequence",construct:function(e){return e!==null?e:[]}}),qr=new N("tag:yaml.org,2002:map",{kind:"mapping",construct:function(e){return e!==null?e:{}}}),Vr=new Yr({explicit:[Hr,Kr,qr]});function Wr(e){if(e===null)return!0;var n=e.length;return n===1&&e==="~"||n===4&&(e==="null"||e==="Null"||e==="NULL")}function Gr(){return null}function zr(e){return e===null}var Jr=new N("tag:yaml.org,2002:null",{kind:"scalar",resolve:Wr,construct:Gr,predicate:zr,represent:{canonical:function(){return"~"},lowercase:function(){return"null"},uppercase:function(){return"NULL"},camelcase:function(){return"Null"},empty:function(){return""}},defaultStyle:"lowercase"});function Qr(e){if(e===null)return!1;var n=e.length;return n===4&&(e==="true"||e==="True"||e==="TRUE")||n===5&&(e==="false"||e==="False"||e==="FALSE")}function Xr(e){return e==="true"||e==="True"||e==="TRUE"}function Zr(e){return Object.prototype.toString.call(e)==="[object Boolean]"}var et=new N("tag:yaml.org,2002:bool",{kind:"scalar",resolve:Qr,construct:Xr,predicate:Zr,represent:{lowercase:function(e){return e?"true":"false"},uppercase:function(e){return e?"TRUE":"FALSE"},camelcase:function(e){return e?"True":"False"}},defaultStyle:"lowercase"});function nt(e){return 48<=e&&e<=57||65<=e&&e<=70||97<=e&&e<=102}function rt(e){return 48<=e&&e<=55}function tt(e){return 48<=e&&e<=57}function it(e){if(e===null)return!1;var n=e.length,r=0,t=!1,i;if(!n)return!1;if(i=e[r],(i==="-"||i==="+")&&(i=e[++r]),i==="0"){if(r+1===n)return!0;if(i=e[++r],i==="b"){for(r++;r<n;r++)if(i=e[r],i!=="_"){if(i!=="0"&&i!=="1")return!1;t=!0}return t&&i!=="_"}if(i==="x"){for(r++;r<n;r++)if(i=e[r],i!=="_"){if(!nt(e.charCodeAt(r)))return!1;t=!0}return t&&i!=="_"}if(i==="o"){for(r++;r<n;r++)if(i=e[r],i!=="_"){if(!rt(e.charCodeAt(r)))return!1;t=!0}return t&&i!=="_"}}if(i==="_")return!1;for(;r<n;r++)if(i=e[r],i!=="_"){if(!tt(e.charCodeAt(r)))return!1;t=!0}return!(!t||i==="_")}function ot(e){var n=e,r=1,t;if(n.indexOf("_")!==-1&&(n=n.replace(/_/g,"")),t=n[0],(t==="-"||t==="+")&&(t==="-"&&(r=-1),n=n.slice(1),t=n[0]),n==="0")return 0;if(t==="0"){if(n[1]==="b")return r*parseInt(n.slice(2),2);if(n[1]==="x")return r*parseInt(n.slice(2),16);if(n[1]==="o")return r*parseInt(n.slice(2),8)}return r*parseInt(n,10)}function at(e){return Object.prototype.toString.call(e)==="[object Number]"&&e%1===0&&!L.isNegativeZero(e)}var st=new N("tag:yaml.org,2002:int",{kind:"scalar",resolve:it,construct:ot,predicate:at,represent:{binary:function(e){return e>=0?"0b"+e.toString(2):"-0b"+e.toString(2).slice(1)},octal:function(e){return e>=0?"0o"+e.toString(8):"-0o"+e.toString(8).slice(1)},decimal:function(e){return e.toString(10)},hexadecimal:function(e){return e>=0?"0x"+e.toString(16).toUpperCase():"-0x"+e.toString(16).toUpperCase().slice(1)}},defaultStyle:"decimal",styleAliases:{binary:[2,"bin"],octal:[8,"oct"],decimal:[10,"dec"],hexadecimal:[16,"hex"]}}),lt=new RegExp("^(?:[-+]?(?:[0-9][0-9_]*)(?:\\.[0-9_]*)?(?:[eE][-+]?[0-9]+)?|\\.[0-9_]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");function ct(e){return!(e===null||!lt.test(e)||e[e.length-1]==="_")}function ut(e){var n,r;return n=e.replace(/_/g,"").toLowerCase(),r=n[0]==="-"?-1:1,"+-".indexOf(n[0])>=0&&(n=n.slice(1)),n===".inf"?r===1?Number.POSITIVE_INFINITY:Number.NEGATIVE_INFINITY:n===".nan"?NaN:r*parseFloat(n,10)}var pt=/^[-+]?[0-9]+e/;function ft(e,n){var r;if(isNaN(e))switch(n){case"lowercase":return".nan";case"uppercase":return".NAN";case"camelcase":return".NaN"}else if(Number.POSITIVE_INFINITY===e)switch(n){case"lowercase":return".inf";case"uppercase":return".INF";case"camelcase":return".Inf"}else if(Number.NEGATIVE_INFINITY===e)switch(n){case"lowercase":return"-.inf";case"uppercase":return"-.INF";case"camelcase":return"-.Inf"}else if(L.isNegativeZero(e))return"-0.0";return r=e.toString(10),pt.test(r)?r.replace("e",".e"):r}function dt(e){return Object.prototype.toString.call(e)==="[object Number]"&&(e%1!==0||L.isNegativeZero(e))}var ht=new N("tag:yaml.org,2002:float",{kind:"scalar",resolve:ct,construct:ut,predicate:dt,represent:ft,defaultStyle:"lowercase"}),mt=Vr.extend({implicit:[Jr,et,st,ht]}),gt=mt,yn=new RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9])-([0-9][0-9])$"),xn=new RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9]?)-([0-9][0-9]?)(?:[Tt]|[ \\t]+)([0-9][0-9]?):([0-9][0-9]):([0-9][0-9])(?:\\.([0-9]*))?(?:[ \\t]*(Z|([-+])([0-9][0-9]?)(?::([0-9][0-9]))?))?$");function yt(e){return e===null?!1:yn.exec(e)!==null||xn.exec(e)!==null}function xt(e){var n,r,t,i,a,o,s,l=0,c=null,u,p,f;if(n=yn.exec(e),n===null&&(n=xn.exec(e)),n===null)throw new Error("Date resolve error");if(r=+n[1],t=+n[2]-1,i=+n[3],!n[4])return new Date(Date.UTC(r,t,i));if(a=+n[4],o=+n[5],s=+n[6],n[7]){for(l=n[7].slice(0,3);l.length<3;)l+="0";l=+l}return n[9]&&(u=+n[10],p=+(n[11]||0),c=(u*60+p)*6e4,n[9]==="-"&&(c=-c)),f=new Date(Date.UTC(r,t,i,a,o,s,l)),c&&f.setTime(f.getTime()-c),f}function bt(e){return e.toISOString()}var vt=new N("tag:yaml.org,2002:timestamp",{kind:"scalar",resolve:yt,construct:xt,instanceOf:Date,represent:bt});function kt(e){return e==="<<"||e===null}var wt=new N("tag:yaml.org,2002:merge",{kind:"scalar",resolve:kt}),De=`ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=
+\r`;function At(e){if(e===null)return!1;var n,r,t=0,i=e.length,a=De;for(r=0;r<i;r++)if(n=a.indexOf(e.charAt(r)),!(n>64)){if(n<0)return!1;t+=6}return t%8===0}function St(e){var n,r,t=e.replace(/[\r\n=]/g,""),i=t.length,a=De,o=0,s=[];for(n=0;n<i;n++)n%4===0&&n&&(s.push(o>>16&255),s.push(o>>8&255),s.push(o&255)),o=o<<6|a.indexOf(t.charAt(n));return r=i%4*6,r===0?(s.push(o>>16&255),s.push(o>>8&255),s.push(o&255)):r===18?(s.push(o>>10&255),s.push(o>>2&255)):r===12&&s.push(o>>4&255),new Uint8Array(s)}function Ct(e){var n="",r=0,t,i,a=e.length,o=De;for(t=0;t<a;t++)t%3===0&&t&&(n+=o[r>>18&63],n+=o[r>>12&63],n+=o[r>>6&63],n+=o[r&63]),r=(r<<8)+e[t];return i=a%3,i===0?(n+=o[r>>18&63],n+=o[r>>12&63],n+=o[r>>6&63],n+=o[r&63]):i===2?(n+=o[r>>10&63],n+=o[r>>4&63],n+=o[r<<2&63],n+=o[64]):i===1&&(n+=o[r>>2&63],n+=o[r<<4&63],n+=o[64],n+=o[64]),n}function $t(e){return Object.prototype.toString.call(e)==="[object Uint8Array]"}var Pt=new N("tag:yaml.org,2002:binary",{kind:"scalar",resolve:At,construct:St,predicate:$t,represent:Ct}),Et=Object.prototype.hasOwnProperty,Tt=Object.prototype.toString;function Lt(e){if(e===null)return!0;var n=[],r,t,i,a,o,s=e;for(r=0,t=s.length;r<t;r+=1){if(i=s[r],o=!1,Tt.call(i)!=="[object Object]")return!1;for(a in i)if(Et.call(i,a))if(!o)o=!0;else return!1;if(!o)return!1;if(n.indexOf(a)===-1)n.push(a);else return!1}return!0}function It(e){return e!==null?e:[]}var Nt=new N("tag:yaml.org,2002:omap",{kind:"sequence",resolve:Lt,construct:It}),_t=Object.prototype.toString;function Ot(e){if(e===null)return!0;var n,r,t,i,a,o=e;for(a=new Array(o.length),n=0,r=o.length;n<r;n+=1){if(t=o[n],_t.call(t)!=="[object Object]"||(i=Object.keys(t),i.length!==1))return!1;a[n]=[i[0],t[i[0]]]}return!0}function Mt(e){if(e===null)return[];var n,r,t,i,a,o=e;for(a=new Array(o.length),n=0,r=o.length;n<r;n+=1)t=o[n],i=Object.keys(t),a[n]=[i[0],t[i[0]]];return a}var Rt=new N("tag:yaml.org,2002:pairs",{kind:"sequence",resolve:Ot,construct:Mt}),Ft=Object.prototype.hasOwnProperty;function Dt(e){if(e===null)return!0;var n,r=e;for(n in r)if(Ft.call(r,n)&&r[n]!==null)return!1;return!0}function jt(e){return e!==null?e:{}}var Bt=new N("tag:yaml.org,2002:set",{kind:"mapping",resolve:Dt,construct:jt}),bn=gt.extend({implicit:[vt,wt],explicit:[Pt,Nt,Rt,Bt]}),q=Object.prototype.hasOwnProperty,ge=1,vn=2,kn=3,ye=4,Ne=1,Ut=2,en=3,Yt=/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x84\x86-\x9F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/,Ht=/[\x85\u2028\u2029]/,Kt=/[,\[\]\{\}]/,wn=/^(?:!|!!|![a-z\-]+!)$/i,An=/^(?:!|[^,\[\]\{\}])(?:%[0-9a-f]{2}|[0-9a-z\-#;\/\?:@&=\+\$,_\.!~\*'\(\)\[\]])*$/i;function nn(e){return Object.prototype.toString.call(e)}function B(e){return e===10||e===13}function J(e){return e===9||e===32}function M(e){return e===9||e===32||e===10||e===13}function te(e){return e===44||e===91||e===93||e===123||e===125}function qt(e){var n;return 48<=e&&e<=57?e-48:(n=e|32,97<=n&&n<=102?n-97+10:-1)}function Vt(e){return e===120?2:e===117?4:e===85?8:0}function Wt(e){return 48<=e&&e<=57?e-48:-1}function rn(e){return e===48?"\0":e===97?"\x07":e===98?"\b":e===116||e===9?"	":e===110?`
+`:e===118?"\v":e===102?"\f":e===114?"\r":e===101?"\x1B":e===32?" ":e===34?'"':e===47?"/":e===92?"\\":e===78?"\x85":e===95?"\xA0":e===76?"\u2028":e===80?"\u2029":""}function Gt(e){return e<=65535?String.fromCharCode(e):String.fromCharCode((e-65536>>10)+55296,(e-65536&1023)+56320)}var Sn=new Array(256),Cn=new Array(256);for(z=0;z<256;z++)Sn[z]=rn(z)?1:0,Cn[z]=rn(z);var z;function zt(e,n){this.input=e,this.filename=n.filename||null,this.schema=n.schema||bn,this.onWarning=n.onWarning||null,this.legacy=n.legacy||!1,this.json=n.json||!1,this.listener=n.listener||null,this.implicitTypes=this.schema.compiledImplicit,this.typeMap=this.schema.compiledTypeMap,this.length=e.length,this.position=0,this.line=0,this.lineStart=0,this.lineIndent=0,this.firstTabInLine=-1,this.documents=[]}function $n(e,n){var r={name:e.filename,buffer:e.input.slice(0,-1),position:e.position,line:e.line,column:e.position-e.lineStart};return r.snippet=Rr(r),new O(n,r)}function x(e,n){throw $n(e,n)}function xe(e,n){e.onWarning&&e.onWarning.call(null,$n(e,n))}var tn={YAML:function(n,r,t){var i,a,o;n.version!==null&&x(n,"duplication of %YAML directive"),t.length!==1&&x(n,"YAML directive accepts exactly one argument"),i=/^([0-9]+)\.([0-9]+)$/.exec(t[0]),i===null&&x(n,"ill-formed argument of the YAML directive"),a=parseInt(i[1],10),o=parseInt(i[2],10),a!==1&&x(n,"unacceptable YAML version of the document"),n.version=t[0],n.checkLineBreaks=o<2,o!==1&&o!==2&&xe(n,"unsupported YAML version of the document")},TAG:function(n,r,t){var i,a;t.length!==2&&x(n,"TAG directive accepts exactly two arguments"),i=t[0],a=t[1],wn.test(i)||x(n,"ill-formed tag handle (first argument) of the TAG directive"),q.call(n.tagMap,i)&&x(n,'there is a previously declared suffix for "'+i+'" tag handle'),An.test(a)||x(n,"ill-formed tag prefix (second argument) of the TAG directive");try{a=decodeURIComponent(a)}catch{x(n,"tag prefix is malformed: "+a)}n.tagMap[i]=a}};function K(e,n,r,t){var i,a,o,s;if(n<r){if(s=e.input.slice(n,r),t)for(i=0,a=s.length;i<a;i+=1)o=s.charCodeAt(i),o===9||32<=o&&o<=1114111||x(e,"expected valid JSON character");else Yt.test(s)&&x(e,"the stream contains non-printable characters");e.result+=s}}function on(e,n,r,t){var i,a,o,s;for(L.isObject(r)||x(e,"cannot merge mappings; the provided source object is unacceptable"),i=Object.keys(r),o=0,s=i.length;o<s;o+=1)a=i[o],q.call(n,a)||(n[a]=r[a],t[a]=!0)}function ie(e,n,r,t,i,a,o,s,l){var c,u;if(Array.isArray(i))for(i=Array.prototype.slice.call(i),c=0,u=i.length;c<u;c+=1)Array.isArray(i[c])&&x(e,"nested arrays are not supported inside keys"),typeof i=="object"&&nn(i[c])==="[object Object]"&&(i[c]="[object Object]");if(typeof i=="object"&&nn(i)==="[object Object]"&&(i="[object Object]"),i=String(i),n===null&&(n={}),t==="tag:yaml.org,2002:merge")if(Array.isArray(a))for(c=0,u=a.length;c<u;c+=1)on(e,n,a[c],r);else on(e,n,a,r);else!e.json&&!q.call(r,i)&&q.call(n,i)&&(e.line=o||e.line,e.lineStart=s||e.lineStart,e.position=l||e.position,x(e,"duplicated mapping key")),i==="__proto__"?Object.defineProperty(n,i,{configurable:!0,enumerable:!0,writable:!0,value:a}):n[i]=a,delete r[i];return n}function je(e){var n;n=e.input.charCodeAt(e.position),n===10?e.position++:n===13?(e.position++,e.input.charCodeAt(e.position)===10&&e.position++):x(e,"a line break is expected"),e.line+=1,e.lineStart=e.position,e.firstTabInLine=-1}function $(e,n,r){for(var t=0,i=e.input.charCodeAt(e.position);i!==0;){for(;J(i);)i===9&&e.firstTabInLine===-1&&(e.firstTabInLine=e.position),i=e.input.charCodeAt(++e.position);if(n&&i===35)do i=e.input.charCodeAt(++e.position);while(i!==10&&i!==13&&i!==0);if(B(i))for(je(e),i=e.input.charCodeAt(e.position),t++,e.lineIndent=0;i===32;)e.lineIndent++,i=e.input.charCodeAt(++e.position);else break}return r!==-1&&t!==0&&e.lineIndent<r&&xe(e,"deficient indentation"),t}function ke(e){var n=e.position,r;return r=e.input.charCodeAt(n),!!((r===45||r===46)&&r===e.input.charCodeAt(n+1)&&r===e.input.charCodeAt(n+2)&&(n+=3,r=e.input.charCodeAt(n),r===0||M(r)))}function Be(e,n){n===1?e.result+=" ":n>1&&(e.result+=L.repeat(`
+`,n-1))}function Jt(e,n,r){var t,i,a,o,s,l,c,u,p=e.kind,f=e.result,g;if(g=e.input.charCodeAt(e.position),M(g)||te(g)||g===35||g===38||g===42||g===33||g===124||g===62||g===39||g===34||g===37||g===64||g===96||(g===63||g===45)&&(i=e.input.charCodeAt(e.position+1),M(i)||r&&te(i)))return!1;for(e.kind="scalar",e.result="",a=o=e.position,s=!1;g!==0;){if(g===58){if(i=e.input.charCodeAt(e.position+1),M(i)||r&&te(i))break}else if(g===35){if(t=e.input.charCodeAt(e.position-1),M(t))break}else{if(e.position===e.lineStart&&ke(e)||r&&te(g))break;if(B(g))if(l=e.line,c=e.lineStart,u=e.lineIndent,$(e,!1,-1),e.lineIndent>=n){s=!0,g=e.input.charCodeAt(e.position);continue}else{e.position=o,e.line=l,e.lineStart=c,e.lineIndent=u;break}}s&&(K(e,a,o,!1),Be(e,e.line-l),a=o=e.position,s=!1),J(g)||(o=e.position+1),g=e.input.charCodeAt(++e.position)}return K(e,a,o,!1),e.result?!0:(e.kind=p,e.result=f,!1)}function Qt(e,n){var r,t,i;if(r=e.input.charCodeAt(e.position),r!==39)return!1;for(e.kind="scalar",e.result="",e.position++,t=i=e.position;(r=e.input.charCodeAt(e.position))!==0;)if(r===39)if(K(e,t,e.position,!0),r=e.input.charCodeAt(++e.position),r===39)t=e.position,e.position++,i=e.position;else return!0;else B(r)?(K(e,t,i,!0),Be(e,$(e,!1,n)),t=i=e.position):e.position===e.lineStart&&ke(e)?x(e,"unexpected end of the document within a single quoted scalar"):(e.position++,i=e.position);x(e,"unexpected end of the stream within a single quoted scalar")}function Xt(e,n){var r,t,i,a,o,s;if(s=e.input.charCodeAt(e.position),s!==34)return!1;for(e.kind="scalar",e.result="",e.position++,r=t=e.position;(s=e.input.charCodeAt(e.position))!==0;){if(s===34)return K(e,r,e.position,!0),e.position++,!0;if(s===92){if(K(e,r,e.position,!0),s=e.input.charCodeAt(++e.position),B(s))$(e,!1,n);else if(s<256&&Sn[s])e.result+=Cn[s],e.position++;else if((o=Vt(s))>0){for(i=o,a=0;i>0;i--)s=e.input.charCodeAt(++e.position),(o=qt(s))>=0?a=(a<<4)+o:x(e,"expected hexadecimal character");e.result+=Gt(a),e.position++}else x(e,"unknown escape sequence");r=t=e.position}else B(s)?(K(e,r,t,!0),Be(e,$(e,!1,n)),r=t=e.position):e.position===e.lineStart&&ke(e)?x(e,"unexpected end of the document within a double quoted scalar"):(e.position++,t=e.position)}x(e,"unexpected end of the stream within a double quoted scalar")}function Zt(e,n){var r=!0,t,i,a,o=e.tag,s,l=e.anchor,c,u,p,f,g,y=Object.create(null),v,w,E,k;if(k=e.input.charCodeAt(e.position),k===91)u=93,g=!1,s=[];else if(k===123)u=125,g=!0,s={};else return!1;for(e.anchor!==null&&(e.anchorMap[e.anchor]=s),k=e.input.charCodeAt(++e.position);k!==0;){if($(e,!0,n),k=e.input.charCodeAt(e.position),k===u)return e.position++,e.tag=o,e.anchor=l,e.kind=g?"mapping":"sequence",e.result=s,!0;r?k===44&&x(e,"expected the node content, but found ','"):x(e,"missed comma between flow collection entries"),w=v=E=null,p=f=!1,k===63&&(c=e.input.charCodeAt(e.position+1),M(c)&&(p=f=!0,e.position++,$(e,!0,n))),t=e.line,i=e.lineStart,a=e.position,oe(e,n,ge,!1,!0),w=e.tag,v=e.result,$(e,!0,n),k=e.input.charCodeAt(e.position),(f||e.line===t)&&k===58&&(p=!0,k=e.input.charCodeAt(++e.position),$(e,!0,n),oe(e,n,ge,!1,!0),E=e.result),g?ie(e,s,y,w,v,E,t,i,a):p?s.push(ie(e,null,y,w,v,E,t,i,a)):s.push(v),$(e,!0,n),k=e.input.charCodeAt(e.position),k===44?(r=!0,k=e.input.charCodeAt(++e.position)):r=!1}x(e,"unexpected end of the stream within a flow collection")}function ei(e,n){var r,t,i=Ne,a=!1,o=!1,s=n,l=0,c=!1,u,p;if(p=e.input.charCodeAt(e.position),p===124)t=!1;else if(p===62)t=!0;else return!1;for(e.kind="scalar",e.result="";p!==0;)if(p=e.input.charCodeAt(++e.position),p===43||p===45)Ne===i?i=p===43?en:Ut:x(e,"repeat of a chomping mode identifier");else if((u=Wt(p))>=0)u===0?x(e,"bad explicit indentation width of a block scalar; it cannot be less than one"):o?x(e,"repeat of an indentation width identifier"):(s=n+u-1,o=!0);else break;if(J(p)){do p=e.input.charCodeAt(++e.position);while(J(p));if(p===35)do p=e.input.charCodeAt(++e.position);while(!B(p)&&p!==0)}for(;p!==0;){for(je(e),e.lineIndent=0,p=e.input.charCodeAt(e.position);(!o||e.lineIndent<s)&&p===32;)e.lineIndent++,p=e.input.charCodeAt(++e.position);if(!o&&e.lineIndent>s&&(s=e.lineIndent),B(p)){l++;continue}if(e.lineIndent<s){i===en?e.result+=L.repeat(`
+`,a?1+l:l):i===Ne&&a&&(e.result+=`
+`);break}for(t?J(p)?(c=!0,e.result+=L.repeat(`
+`,a?1+l:l)):c?(c=!1,e.result+=L.repeat(`
+`,l+1)):l===0?a&&(e.result+=" "):e.result+=L.repeat(`
+`,l):e.result+=L.repeat(`
+`,a?1+l:l),a=!0,o=!0,l=0,r=e.position;!B(p)&&p!==0;)p=e.input.charCodeAt(++e.position);K(e,r,e.position,!1)}return!0}function an(e,n){var r,t=e.tag,i=e.anchor,a=[],o,s=!1,l;if(e.firstTabInLine!==-1)return!1;for(e.anchor!==null&&(e.anchorMap[e.anchor]=a),l=e.input.charCodeAt(e.position);l!==0&&(e.firstTabInLine!==-1&&(e.position=e.firstTabInLine,x(e,"tab characters must not be used in indentation")),!(l!==45||(o=e.input.charCodeAt(e.position+1),!M(o))));){if(s=!0,e.position++,$(e,!0,-1)&&e.lineIndent<=n){a.push(null),l=e.input.charCodeAt(e.position);continue}if(r=e.line,oe(e,n,kn,!1,!0),a.push(e.result),$(e,!0,-1),l=e.input.charCodeAt(e.position),(e.line===r||e.lineIndent>n)&&l!==0)x(e,"bad indentation of a sequence entry");else if(e.lineIndent<n)break}return s?(e.tag=t,e.anchor=i,e.kind="sequence",e.result=a,!0):!1}function ni(e,n,r){var t,i,a,o,s,l,c=e.tag,u=e.anchor,p={},f=Object.create(null),g=null,y=null,v=null,w=!1,E=!1,k;if(e.firstTabInLine!==-1)return!1;for(e.anchor!==null&&(e.anchorMap[e.anchor]=p),k=e.input.charCodeAt(e.position);k!==0;){if(!w&&e.firstTabInLine!==-1&&(e.position=e.firstTabInLine,x(e,"tab characters must not be used in indentation")),t=e.input.charCodeAt(e.position+1),a=e.line,(k===63||k===58)&&M(t))k===63?(w&&(ie(e,p,f,g,y,null,o,s,l),g=y=v=null),E=!0,w=!0,i=!0):w?(w=!1,i=!0):x(e,"incomplete explicit mapping pair; a key node is missed; or followed by a non-tabulated empty line"),e.position+=1,k=t;else{if(o=e.line,s=e.lineStart,l=e.position,!oe(e,r,vn,!1,!0))break;if(e.line===a){for(k=e.input.charCodeAt(e.position);J(k);)k=e.input.charCodeAt(++e.position);if(k===58)k=e.input.charCodeAt(++e.position),M(k)||x(e,"a whitespace character is expected after the key-value separator within a block mapping"),w&&(ie(e,p,f,g,y,null,o,s,l),g=y=v=null),E=!0,w=!1,i=!1,g=e.tag,y=e.result;else if(E)x(e,"can not read an implicit mapping pair; a colon is missed");else return e.tag=c,e.anchor=u,!0}else if(E)x(e,"can not read a block mapping entry; a multiline key may not be an implicit key");else return e.tag=c,e.anchor=u,!0}if((e.line===a||e.lineIndent>n)&&(w&&(o=e.line,s=e.lineStart,l=e.position),oe(e,n,ye,!0,i)&&(w?y=e.result:v=e.result),w||(ie(e,p,f,g,y,v,o,s,l),g=y=v=null),$(e,!0,-1),k=e.input.charCodeAt(e.position)),(e.line===a||e.lineIndent>n)&&k!==0)x(e,"bad indentation of a mapping entry");else if(e.lineIndent<n)break}return w&&ie(e,p,f,g,y,null,o,s,l),E&&(e.tag=c,e.anchor=u,e.kind="mapping",e.result=p),E}function ri(e){var n,r=!1,t=!1,i,a,o;if(o=e.input.charCodeAt(e.position),o!==33)return!1;if(e.tag!==null&&x(e,"duplication of a tag property"),o=e.input.charCodeAt(++e.position),o===60?(r=!0,o=e.input.charCodeAt(++e.position)):o===33?(t=!0,i="!!",o=e.input.charCodeAt(++e.position)):i="!",n=e.position,r){do o=e.input.charCodeAt(++e.position);while(o!==0&&o!==62);e.position<e.length?(a=e.input.slice(n,e.position),o=e.input.charCodeAt(++e.position)):x(e,"unexpected end of the stream within a verbatim tag")}else{for(;o!==0&&!M(o);)o===33&&(t?x(e,"tag suffix cannot contain exclamation marks"):(i=e.input.slice(n-1,e.position+1),wn.test(i)||x(e,"named tag handle cannot contain such characters"),t=!0,n=e.position+1)),o=e.input.charCodeAt(++e.position);a=e.input.slice(n,e.position),Kt.test(a)&&x(e,"tag suffix cannot contain flow indicator characters")}a&&!An.test(a)&&x(e,"tag name cannot contain such characters: "+a);try{a=decodeURIComponent(a)}catch{x(e,"tag name is malformed: "+a)}return r?e.tag=a:q.call(e.tagMap,i)?e.tag=e.tagMap[i]+a:i==="!"?e.tag="!"+a:i==="!!"?e.tag="tag:yaml.org,2002:"+a:x(e,'undeclared tag handle "'+i+'"'),!0}function ti(e){var n,r;if(r=e.input.charCodeAt(e.position),r!==38)return!1;for(e.anchor!==null&&x(e,"duplication of an anchor property"),r=e.input.charCodeAt(++e.position),n=e.position;r!==0&&!M(r)&&!te(r);)r=e.input.charCodeAt(++e.position);return e.position===n&&x(e,"name of an anchor node must contain at least one character"),e.anchor=e.input.slice(n,e.position),!0}function ii(e){var n,r,t;if(t=e.input.charCodeAt(e.position),t!==42)return!1;for(t=e.input.charCodeAt(++e.position),n=e.position;t!==0&&!M(t)&&!te(t);)t=e.input.charCodeAt(++e.position);return e.position===n&&x(e,"name of an alias node must contain at least one character"),r=e.input.slice(n,e.position),q.call(e.anchorMap,r)||x(e,'unidentified alias "'+r+'"'),e.result=e.anchorMap[r],$(e,!0,-1),!0}function oe(e,n,r,t,i){var a,o,s,l=1,c=!1,u=!1,p,f,g,y,v,w;if(e.listener!==null&&e.listener("open",e),e.tag=null,e.anchor=null,e.kind=null,e.result=null,a=o=s=ye===r||kn===r,t&&$(e,!0,-1)&&(c=!0,e.lineIndent>n?l=1:e.lineIndent===n?l=0:e.lineIndent<n&&(l=-1)),l===1)for(;ri(e)||ti(e);)$(e,!0,-1)?(c=!0,s=a,e.lineIndent>n?l=1:e.lineIndent===n?l=0:e.lineIndent<n&&(l=-1)):s=!1;if(s&&(s=c||i),(l===1||ye===r)&&(ge===r||vn===r?v=n:v=n+1,w=e.position-e.lineStart,l===1?s&&(an(e,w)||ni(e,w,v))||Zt(e,v)?u=!0:(o&&ei(e,v)||Qt(e,v)||Xt(e,v)?u=!0:ii(e)?(u=!0,(e.tag!==null||e.anchor!==null)&&x(e,"alias node should not have any properties")):Jt(e,v,ge===r)&&(u=!0,e.tag===null&&(e.tag="?")),e.anchor!==null&&(e.anchorMap[e.anchor]=e.result)):l===0&&(u=s&&an(e,w))),e.tag===null)e.anchor!==null&&(e.anchorMap[e.anchor]=e.result);else if(e.tag==="?"){for(e.result!==null&&e.kind!=="scalar"&&x(e,'unacceptable node kind for !<?> tag; it should be "scalar", not "'+e.kind+'"'),p=0,f=e.implicitTypes.length;p<f;p+=1)if(y=e.implicitTypes[p],y.resolve(e.result)){e.result=y.construct(e.result),e.tag=y.tag,e.anchor!==null&&(e.anchorMap[e.anchor]=e.result);break}}else if(e.tag!=="!"){if(q.call(e.typeMap[e.kind||"fallback"],e.tag))y=e.typeMap[e.kind||"fallback"][e.tag];else for(y=null,g=e.typeMap.multi[e.kind||"fallback"],p=0,f=g.length;p<f;p+=1)if(e.tag.slice(0,g[p].tag.length)===g[p].tag){y=g[p];break}y||x(e,"unknown tag !<"+e.tag+">"),e.result!==null&&y.kind!==e.kind&&x(e,"unacceptable node kind for !<"+e.tag+'> tag; it should be "'+y.kind+'", not "'+e.kind+'"'),y.resolve(e.result,e.tag)?(e.result=y.construct(e.result,e.tag),e.anchor!==null&&(e.anchorMap[e.anchor]=e.result)):x(e,"cannot resolve a node with !<"+e.tag+"> explicit tag")}return e.listener!==null&&e.listener("close",e),e.tag!==null||e.anchor!==null||u}function oi(e){var n=e.position,r,t,i,a=!1,o;for(e.version=null,e.checkLineBreaks=e.legacy,e.tagMap=Object.create(null),e.anchorMap=Object.create(null);(o=e.input.charCodeAt(e.position))!==0&&($(e,!0,-1),o=e.input.charCodeAt(e.position),!(e.lineIndent>0||o!==37));){for(a=!0,o=e.input.charCodeAt(++e.position),r=e.position;o!==0&&!M(o);)o=e.input.charCodeAt(++e.position);for(t=e.input.slice(r,e.position),i=[],t.length<1&&x(e,"directive name must not be less than one character in length");o!==0;){for(;J(o);)o=e.input.charCodeAt(++e.position);if(o===35){do o=e.input.charCodeAt(++e.position);while(o!==0&&!B(o));break}if(B(o))break;for(r=e.position;o!==0&&!M(o);)o=e.input.charCodeAt(++e.position);i.push(e.input.slice(r,e.position))}o!==0&&je(e),q.call(tn,t)?tn[t](e,t,i):xe(e,'unknown document directive "'+t+'"')}if($(e,!0,-1),e.lineIndent===0&&e.input.charCodeAt(e.position)===45&&e.input.charCodeAt(e.position+1)===45&&e.input.charCodeAt(e.position+2)===45?(e.position+=3,$(e,!0,-1)):a&&x(e,"directives end mark is expected"),oe(e,e.lineIndent-1,ye,!1,!0),$(e,!0,-1),e.checkLineBreaks&&Ht.test(e.input.slice(n,e.position))&&xe(e,"non-ASCII line breaks are interpreted as content"),e.documents.push(e.result),e.position===e.lineStart&&ke(e)){e.input.charCodeAt(e.position)===46&&(e.position+=3,$(e,!0,-1));return}if(e.position<e.length-1)x(e,"end of the stream or a document separator is expected");else return}function Pn(e,n){e=String(e),n=n||{},e.length!==0&&(e.charCodeAt(e.length-1)!==10&&e.charCodeAt(e.length-1)!==13&&(e+=`
+`),e.charCodeAt(0)===65279&&(e=e.slice(1)));var r=new zt(e,n),t=e.indexOf("\0");for(t!==-1&&(r.position=t,x(r,"null byte is not allowed in input")),r.input+="\0";r.input.charCodeAt(r.position)===32;)r.lineIndent+=1,r.position+=1;for(;r.position<r.length-1;)oi(r);return r.documents}function ai(e,n,r){n!==null&&typeof n=="object"&&typeof r>"u"&&(r=n,n=null);var t=Pn(e,r);if(typeof n!="function")return t;for(var i=0,a=t.length;i<a;i+=1)n(t[i])}function si(e,n){var r=Pn(e,n);if(r.length!==0){if(r.length===1)return r[0];throw new O("expected a single document in the stream, but found more")}}var li=ai,ci=si,En={loadAll:li,load:ci},Tn=Object.prototype.toString,Ln=Object.prototype.hasOwnProperty,Ue=65279,ui=9,ce=10,pi=13,fi=32,di=33,hi=34,Oe=35,mi=37,gi=38,yi=39,xi=42,In=44,bi=45,be=58,vi=61,ki=62,wi=63,Ai=64,Nn=91,_n=93,Si=96,On=123,Ci=124,Mn=125,_={};_[0]="\\0";_[7]="\\a";_[8]="\\b";_[9]="\\t";_[10]="\\n";_[11]="\\v";_[12]="\\f";_[13]="\\r";_[27]="\\e";_[34]='\\"';_[92]="\\\\";_[133]="\\N";_[160]="\\_";_[8232]="\\L";_[8233]="\\P";var $i=["y","Y","yes","Yes","YES","on","On","ON","n","N","no","No","NO","off","Off","OFF"],Pi=/^[-+]?[0-9_]+(?::[0-9_]+)+(?:\.[0-9_]*)?$/;function Ei(e,n){var r,t,i,a,o,s,l;if(n===null)return{};for(r={},t=Object.keys(n),i=0,a=t.length;i<a;i+=1)o=t[i],s=String(n[o]),o.slice(0,2)==="!!"&&(o="tag:yaml.org,2002:"+o.slice(2)),l=e.compiledTypeMap.fallback[o],l&&Ln.call(l.styleAliases,s)&&(s=l.styleAliases[s]),r[o]=s;return r}function Ti(e){var n,r,t;if(n=e.toString(16).toUpperCase(),e<=255)r="x",t=2;else if(e<=65535)r="u",t=4;else if(e<=4294967295)r="U",t=8;else throw new O("code point within a string may not be greater than 0xFFFFFFFF");return"\\"+r+L.repeat("0",t-n.length)+n}var Li=1,ue=2;function Ii(e){this.schema=e.schema||bn,this.indent=Math.max(1,e.indent||2),this.noArrayIndent=e.noArrayIndent||!1,this.skipInvalid=e.skipInvalid||!1,this.flowLevel=L.isNothing(e.flowLevel)?-1:e.flowLevel,this.styleMap=Ei(this.schema,e.styles||null),this.sortKeys=e.sortKeys||!1,this.lineWidth=e.lineWidth||80,this.noRefs=e.noRefs||!1,this.noCompatMode=e.noCompatMode||!1,this.condenseFlow=e.condenseFlow||!1,this.quotingType=e.quotingType==='"'?ue:Li,this.forceQuotes=e.forceQuotes||!1,this.replacer=typeof e.replacer=="function"?e.replacer:null,this.implicitTypes=this.schema.compiledImplicit,this.explicitTypes=this.schema.compiledExplicit,this.tag=null,this.result="",this.duplicates=[],this.usedDuplicates=null}function sn(e,n){for(var r=L.repeat(" ",n),t=0,i=-1,a="",o,s=e.length;t<s;)i=e.indexOf(`
+`,t),i===-1?(o=e.slice(t),t=s):(o=e.slice(t,i+1),t=i+1),o.length&&o!==`
+`&&(a+=r),a+=o;return a}function Me(e,n){return`
+`+L.repeat(" ",e.indent*n)}function Ni(e,n){var r,t,i;for(r=0,t=e.implicitTypes.length;r<t;r+=1)if(i=e.implicitTypes[r],i.resolve(n))return!0;return!1}function ve(e){return e===fi||e===ui}function pe(e){return 32<=e&&e<=126||161<=e&&e<=55295&&e!==8232&&e!==8233||57344<=e&&e<=65533&&e!==Ue||65536<=e&&e<=1114111}function ln(e){return pe(e)&&e!==Ue&&e!==pi&&e!==ce}function cn(e,n,r){var t=ln(e),i=t&&!ve(e);return(r?t:t&&e!==In&&e!==Nn&&e!==_n&&e!==On&&e!==Mn)&&e!==Oe&&!(n===be&&!i)||ln(n)&&!ve(n)&&e===Oe||n===be&&i}function _i(e){return pe(e)&&e!==Ue&&!ve(e)&&e!==bi&&e!==wi&&e!==be&&e!==In&&e!==Nn&&e!==_n&&e!==On&&e!==Mn&&e!==Oe&&e!==gi&&e!==xi&&e!==di&&e!==Ci&&e!==vi&&e!==ki&&e!==yi&&e!==hi&&e!==mi&&e!==Ai&&e!==Si}function Oi(e){return!ve(e)&&e!==be}function se(e,n){var r=e.charCodeAt(n),t;return r>=55296&&r<=56319&&n+1<e.length&&(t=e.charCodeAt(n+1),t>=56320&&t<=57343)?(r-55296)*1024+t-56320+65536:r}function Rn(e){var n=/^\n* /;return n.test(e)}var Fn=1,Re=2,Dn=3,jn=4,re=5;function Mi(e,n,r,t,i,a,o,s){var l,c=0,u=null,p=!1,f=!1,g=t!==-1,y=-1,v=_i(se(e,0))&&Oi(se(e,e.length-1));if(n||o)for(l=0;l<e.length;c>=65536?l+=2:l++){if(c=se(e,l),!pe(c))return re;v=v&&cn(c,u,s),u=c}else{for(l=0;l<e.length;c>=65536?l+=2:l++){if(c=se(e,l),c===ce)p=!0,g&&(f=f||l-y-1>t&&e[y+1]!==" ",y=l);else if(!pe(c))return re;v=v&&cn(c,u,s),u=c}f=f||g&&l-y-1>t&&e[y+1]!==" "}return!p&&!f?v&&!o&&!i(e)?Fn:a===ue?re:Re:r>9&&Rn(e)?re:o?a===ue?re:Re:f?jn:Dn}function Ri(e,n,r,t,i){e.dump=function(){if(n.length===0)return e.quotingType===ue?'""':"''";if(!e.noCompatMode&&($i.indexOf(n)!==-1||Pi.test(n)))return e.quotingType===ue?'"'+n+'"':"'"+n+"'";var a=e.indent*Math.max(1,r),o=e.lineWidth===-1?-1:Math.max(Math.min(e.lineWidth,40),e.lineWidth-a),s=t||e.flowLevel>-1&&r>=e.flowLevel;function l(c){return Ni(e,c)}switch(Mi(n,s,e.indent,o,l,e.quotingType,e.forceQuotes&&!t,i)){case Fn:return n;case Re:return"'"+n.replace(/'/g,"''")+"'";case Dn:return"|"+un(n,e.indent)+pn(sn(n,a));case jn:return">"+un(n,e.indent)+pn(sn(Fi(n,o),a));case re:return'"'+Di(n)+'"';default:throw new O("impossible error: invalid scalar style")}}()}function un(e,n){var r=Rn(e)?String(n):"",t=e[e.length-1]===`
+`,i=t&&(e[e.length-2]===`
+`||e===`
+`),a=i?"+":t?"":"-";return r+a+`
+`}function pn(e){return e[e.length-1]===`
+`?e.slice(0,-1):e}function Fi(e,n){for(var r=/(\n+)([^\n]*)/g,t=function(){var c=e.indexOf(`
+`);return c=c!==-1?c:e.length,r.lastIndex=c,fn(e.slice(0,c),n)}(),i=e[0]===`
+`||e[0]===" ",a,o;o=r.exec(e);){var s=o[1],l=o[2];a=l[0]===" ",t+=s+(!i&&!a&&l!==""?`
+`:"")+fn(l,n),i=a}return t}function fn(e,n){if(e===""||e[0]===" ")return e;for(var r=/ [^ ]/g,t,i=0,a,o=0,s=0,l="";t=r.exec(e);)s=t.index,s-i>n&&(a=o>i?o:s,l+=`
+`+e.slice(i,a),i=a+1),o=s;return l+=`
+`,e.length-i>n&&o>i?l+=e.slice(i,o)+`
+`+e.slice(o+1):l+=e.slice(i),l.slice(1)}function Di(e){for(var n="",r=0,t,i=0;i<e.length;r>=65536?i+=2:i++)r=se(e,i),t=_[r],!t&&pe(r)?(n+=e[i],r>=65536&&(n+=e[i+1])):n+=t||Ti(r);return n}function ji(e,n,r){var t="",i=e.tag,a,o,s;for(a=0,o=r.length;a<o;a+=1)s=r[a],e.replacer&&(s=e.replacer.call(r,String(a),s)),(H(e,n,s,!1,!1)||typeof s>"u"&&H(e,n,null,!1,!1))&&(t!==""&&(t+=","+(e.condenseFlow?"":" ")),t+=e.dump);e.tag=i,e.dump="["+t+"]"}function dn(e,n,r,t){var i="",a=e.tag,o,s,l;for(o=0,s=r.length;o<s;o+=1)l=r[o],e.replacer&&(l=e.replacer.call(r,String(o),l)),(H(e,n+1,l,!0,!0,!1,!0)||typeof l>"u"&&H(e,n+1,null,!0,!0,!1,!0))&&((!t||i!=="")&&(i+=Me(e,n)),e.dump&&ce===e.dump.charCodeAt(0)?i+="-":i+="- ",i+=e.dump);e.tag=a,e.dump=i||"[]"}function Bi(e,n,r){var t="",i=e.tag,a=Object.keys(r),o,s,l,c,u;for(o=0,s=a.length;o<s;o+=1)u="",t!==""&&(u+=", "),e.condenseFlow&&(u+='"'),l=a[o],c=r[l],e.replacer&&(c=e.replacer.call(r,l,c)),H(e,n,l,!1,!1)&&(e.dump.length>1024&&(u+="? "),u+=e.dump+(e.condenseFlow?'"':"")+":"+(e.condenseFlow?"":" "),H(e,n,c,!1,!1)&&(u+=e.dump,t+=u));e.tag=i,e.dump="{"+t+"}"}function Ui(e,n,r,t){var i="",a=e.tag,o=Object.keys(r),s,l,c,u,p,f;if(e.sortKeys===!0)o.sort();else if(typeof e.sortKeys=="function")o.sort(e.sortKeys);else if(e.sortKeys)throw new O("sortKeys must be a boolean or a function");for(s=0,l=o.length;s<l;s+=1)f="",(!t||i!=="")&&(f+=Me(e,n)),c=o[s],u=r[c],e.replacer&&(u=e.replacer.call(r,c,u)),H(e,n+1,c,!0,!0,!0)&&(p=e.tag!==null&&e.tag!=="?"||e.dump&&e.dump.length>1024,p&&(e.dump&&ce===e.dump.charCodeAt(0)?f+="?":f+="? "),f+=e.dump,p&&(f+=Me(e,n)),H(e,n+1,u,!0,p)&&(e.dump&&ce===e.dump.charCodeAt(0)?f+=":":f+=": ",f+=e.dump,i+=f));e.tag=a,e.dump=i||"{}"}function hn(e,n,r){var t,i,a,o,s,l;for(i=r?e.explicitTypes:e.implicitTypes,a=0,o=i.length;a<o;a+=1)if(s=i[a],(s.instanceOf||s.predicate)&&(!s.instanceOf||typeof n=="object"&&n instanceof s.instanceOf)&&(!s.predicate||s.predicate(n))){if(r?s.multi&&s.representName?e.tag=s.representName(n):e.tag=s.tag:e.tag="?",s.represent){if(l=e.styleMap[s.tag]||s.defaultStyle,Tn.call(s.represent)==="[object Function]")t=s.represent(n,l);else if(Ln.call(s.represent,l))t=s.represent[l](n,l);else throw new O("!<"+s.tag+'> tag resolver accepts not "'+l+'" style');e.dump=t}return!0}return!1}function H(e,n,r,t,i,a,o){e.tag=null,e.dump=r,hn(e,r,!1)||hn(e,r,!0);var s=Tn.call(e.dump),l=t,c;t&&(t=e.flowLevel<0||e.flowLevel>n);var u=s==="[object Object]"||s==="[object Array]",p,f;if(u&&(p=e.duplicates.indexOf(r),f=p!==-1),(e.tag!==null&&e.tag!=="?"||f||e.indent!==2&&n>0)&&(i=!1),f&&e.usedDuplicates[p])e.dump="*ref_"+p;else{if(u&&f&&!e.usedDuplicates[p]&&(e.usedDuplicates[p]=!0),s==="[object Object]")t&&Object.keys(e.dump).length!==0?(Ui(e,n,e.dump,i),f&&(e.dump="&ref_"+p+e.dump)):(Bi(e,n,e.dump),f&&(e.dump="&ref_"+p+" "+e.dump));else if(s==="[object Array]")t&&e.dump.length!==0?(e.noArrayIndent&&!o&&n>0?dn(e,n-1,e.dump,i):dn(e,n,e.dump,i),f&&(e.dump="&ref_"+p+e.dump)):(ji(e,n,e.dump),f&&(e.dump="&ref_"+p+" "+e.dump));else if(s==="[object String]")e.tag!=="?"&&Ri(e,e.dump,n,a,l);else{if(s==="[object Undefined]")return!1;if(e.skipInvalid)return!1;throw new O("unacceptable kind of an object to dump "+s)}e.tag!==null&&e.tag!=="?"&&(c=encodeURI(e.tag[0]==="!"?e.tag.slice(1):e.tag).replace(/!/g,"%21"),e.tag[0]==="!"?c="!"+c:c.slice(0,18)==="tag:yaml.org,2002:"?c="!!"+c.slice(18):c="!<"+c+">",e.dump=c+" "+e.dump)}return!0}function Yi(e,n){var r=[],t=[],i,a;for(Fe(e,r,t),i=0,a=t.length;i<a;i+=1)n.duplicates.push(r[t[i]]);n.usedDuplicates=new Array(a)}function Fe(e,n,r){var t,i,a;if(e!==null&&typeof e=="object")if(i=n.indexOf(e),i!==-1)r.indexOf(i)===-1&&r.push(i);else if(n.push(e),Array.isArray(e))for(i=0,a=e.length;i<a;i+=1)Fe(e[i],n,r);else for(t=Object.keys(e),i=0,a=t.length;i<a;i+=1)Fe(e[t[i]],n,r)}function Hi(e,n){n=n||{};var r=new Ii(n);r.noRefs||Yi(e,r);var t=e;return r.replacer&&(t=r.replacer.call({"":t},"",t)),H(r,0,t,!0,!0)?r.dump+`
+`:""}var Ki=Hi,qi={dump:Ki};function Ye(e,n){return function(){throw new Error("Function yaml."+e+" is removed in js-yaml 4. Use yaml."+n+" instead, which is now safe by default.")}}var Bn=En.load,Lo=En.loadAll,Un=qi.dump;var Io=Ye("safeLoad","load"),No=Ye("safeLoadAll","loadAll"),_o=Ye("safeDump","dump");var Yn=e=>e.length-e.trimStart().length,He=e=>e.trim()===""||e.trim().startsWith("#"),Vi=e=>e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");function Ke(e,n){let r=e.findIndex(a=>!He(a));if(r<0)return 0;let t=-1,i=-1;for(let a of n){let o=-1;if(typeof a=="number"){let s=-1,l=null;for(let c=t+1;c<e.length;c+=1){let u=e[c];if(He(u))continue;let p=Yn(u),f=u.trimStart().startsWith("- ")||u.trim()==="-";if(l===null){if(!f||p<i)break;l=p}if(p<l||p===l&&!f)break;if(p===l&&f&&(s+=1,s===a)){o=c,i=p;break}}}else{let s=new RegExp(`^(\\s*)(- )?["']?${Vi(String(a))}["']?\\s*:(\\s|$)`);for(let l=Math.max(t,0);l<e.length;l+=1){let c=e[l];if(He(c))continue;let u=s.exec(c),p=u?u[1].length+(u[2]?2:0):-1;if(l>t&&Yn(c)<=i&&!(u&&p>i))break;if(u&&p>i&&(l>t||u[2])){o=l,i=p;break}}}if(o<0)break;r=o,t=o}return r}var we=512*1024;function Wi(e){let n=String(e).replace(/\r\n?/g,`
+`).split(`
+`),r=[],t=[],i=1;return n.forEach((a,o)=>{if(/^---(\s.*)?$/.test(a)){r.push({text:t.join(`
+`),startLine:i}),t=[],i=o+2;return}t.push(a)}),r.push({text:t.join(`
+`),startLine:i}),r.filter(a=>a.text.split(`
+`).some(o=>o.trim()!==""&&!o.trim().startsWith("#")))}function fe(e){let n=[],r=[];return typeof e!="string"?{resources:n,errors:[{message:"Input must be text.",line:1}]}:new TextEncoder().encode(e).length>we?{resources:n,errors:[{message:`Input is larger than ${we/1024} KB.`,line:1}]}:(Wi(e).forEach(t=>{let i;try{i=Bn(t.text,{json:!1})}catch(o){let s=t.startLine+(o.mark&&Number.isInteger(o.mark.line)?o.mark.line:0);r.push({message:`YAML syntax error: ${o.reason||o.message}`,line:s});return}if(i==null)return;let a=b(i)&&i.kind==="List"&&Array.isArray(i.items)?i.items:[i];a.forEach(o=>{if(!b(o)){r.push({message:"This document is not a Kubernetes object (expected a mapping with apiVersion and kind).",line:t.startLine});return}if(!o.kind||!o.apiVersion){r.push({message:`Missing ${o.apiVersion?"kind":"apiVersion"}: every Kubernetes object needs both apiVersion and kind.`,line:t.startLine});return}let s=t.text.split(`
+`),l=a.length===1;n.push({index:n.length,line:t.startLine+(l?Ke(s,[]):0),obj:o,lineOf:c=>l?t.startLine+Ke(s,c):t.startLine})})}),{resources:n,errors:r})}function qe(e){return e.map(n=>Un(n,{lineWidth:-1,noRefs:!0,sortKeys:!1}).trimEnd()).join(`
+---
+`).concat(`
+`)}var Hn={error:0,warning:1,info:2},Gi={error:12,warning:5,info:1};function zi(e){return`${e.kind}/${S(e)}`}function Ae(e){let n={resources:e},r=[];for(let t of e)for(let i of Ee){let a=[];try{i.scope==="container"?a=Xe(t.obj).filter(o=>i.includeInit||!o.init).flatMap(o=>i.check(o.container,t,n,o)):a=i.check(t,n)}catch{a=[]}a.forEach(o=>{let s=We(o.path||[]);r.push({id:`${i.id}@${t.index}:${o.id||s}`,ruleId:i.id,severity:o.severity||i.severity,category:i.category,title:o.title||i.title,message:o.message,why:i.why,docs:i.docs,resourceIndex:t.index,resource:zi(t.obj),line:t.lineOf?t.lineOf(o.path||[]):t.line,path:s,data:o.data,fix:i.fix&&o.fixable!==!1?{label:i.fixLabel,note:i.fixNote?i.fixNote(o.data||{}):null}:null})})}return r.sort((t,i)=>Hn[t.severity]-Hn[i.severity]||t.resourceIndex-i.resourceIndex),r}function Ji(e,n=[]){if(n.length>0)return 0;let r=e.reduce((t,i)=>t+Gi[i.severity],0);return Math.max(0,100-r)}function Qi(e){return e>=90?{label:"Launch ready",tone:"good"}:e>=70?{label:"Almost there",tone:"ok"}:e>=40?{label:"Needs work",tone:"warn"}:{label:"Not ready",tone:"bad"}}function Kn(e){let{resources:n,errors:r}=fe(e),t=Ae(n),i={error:0,warning:0,info:0};t.forEach(o=>{i[o.severity]+=1});let a=Ji(t,r);return{resources:n,errors:r,findings:t,counts:i,fixable:t.filter(o=>o.fix).length,score:a,grade:Qi(a)}}function qn(e,n,{maxCells:r=4e6}={}){let t=e.replace(/\n$/,"").split(`
+`),i=n.replace(/\n$/,"").split(`
+`);if(t.length*i.length>r)return[...t.map(p=>({type:"del",text:p})),...i.map(p=>({type:"add",text:p}))];let a=t.length,o=i.length,s=Array.from({length:a+1},()=>new Uint32Array(o+1));for(let p=a-1;p>=0;p-=1)for(let f=o-1;f>=0;f-=1)s[p][f]=t[p]===i[f]?s[p+1][f+1]+1:Math.max(s[p+1][f],s[p][f+1]);let l=[],c=0,u=0;for(;c<a&&u<o;)t[c]===i[u]?(l.push({type:"same",text:t[c]}),c+=1,u+=1):s[c+1][u]>=s[c][u+1]?(l.push({type:"del",text:t[c]}),c+=1):(l.push({type:"add",text:i[u]}),u+=1);for(;c<a;)l.push({type:"del",text:t[c]}),c+=1;for(;u<o;)l.push({type:"add",text:i[u]}),u+=1;return l}function Vn(e){return e.reduce((n,r)=>(r.type!=="same"&&(n[r.type]+=1),n),{add:0,del:0})}var Xi=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],Wn={"@yearly":"once a year, at midnight on January 1","@annually":"once a year, at midnight on January 1","@monthly":"once a month, at midnight on the 1st","@weekly":"once a week, at midnight on Sunday","@daily":"once a day, at midnight","@midnight":"once a day, at midnight","@hourly":"once an hour, at minute 0"},Gn=e=>String(e).padStart(2,"0"),U=e=>/^\d+$/.test(e);function zn(e){if(typeof e!="string")return null;let n=e.trim();if(Wn[n])return`Runs ${Wn[n]}.`;let r=n.split(/\s+/);if(r.length!==5)return null;let[t,i,a,o,s]=r,l=a==="*"&&o==="*",c,u;if(t==="*"&&i==="*")c="every minute";else if((u=/^\*\/(\d+)$/.exec(t))&&i==="*")c=`every ${u[1]} minutes`;else if(U(t)&&i==="*")c=`every hour at minute ${Number(t)}`;else if(U(t)&&(u=/^\*\/(\d+)$/.exec(i)))c=`every ${u[1]} hours at minute ${Number(t)}`;else if(U(t)&&U(i))c=`at ${Gn(i)}:${Gn(t)}`;else if(U(t)&&/^\d+(,\d+)+$/.test(i))c=`at minute ${Number(t)} past hours ${i.split(",").join(", ")}`;else return null;let p="";if(s!=="*")if(U(s)&&Number(s)<=7)p=` on ${Xi[Number(s)%7]}s`;else if(s==="1-5")p=" on weekdays, Monday to Friday";else if(s==="0,6"||s==="6,0")p=" on weekends";else return null;if(a!=="*"){if(!U(a))return null;p+=` on day ${Number(a)} of the month`}if(o!=="*"){if(!U(o))return null;let g=new Date(Date.UTC(2e3,Number(o)-1,1)).toLocaleString("en",{month:"long",timeZone:"UTC"});p+=` in ${g}`}let f=l&&s==="*"&&U(i)&&U(t)?" every day":"";return`Runs ${c}${f}${p}. Times use the cluster\u2019s time zone, usually UTC.`}var Zi={Deployment:"A Deployment keeps a fixed number of identical Pods running and replaces them gradually when you change it. It is the usual way to run a stateless app.",StatefulSet:"A StatefulSet runs Pods that keep a stable name and their own storage, in order. It is used for databases and other stateful apps.",DaemonSet:"A DaemonSet runs one copy of a Pod on every node. It is used for log collectors and monitoring agents.",ReplicaSet:"A ReplicaSet keeps a number of Pods running. You rarely write one yourself: Deployments create them for you.",Pod:"A Pod is the smallest thing Kubernetes runs: one or more containers sharing a network address. Bare Pods are not restarted if their node dies, so apps usually use a Deployment instead.",Job:"A Job runs Pods until a task finishes successfully, then stops.",CronJob:"A CronJob creates a Job on a schedule, like cron on Linux.",Service:"A Service gives a group of Pods one stable name and IP address and spreads traffic across them, even as Pods come and go.",Ingress:"An Ingress routes HTTP traffic from outside the cluster to Services, based on host name and URL path. It needs an ingress controller (such as ingress-nginx) installed in the cluster.",ConfigMap:"A ConfigMap stores non-secret settings that Pods read as environment variables or files.",Secret:"A Secret stores sensitive values such as passwords and tokens, which Pods read as environment variables or files.",HorizontalPodAutoscaler:"A HorizontalPodAutoscaler (HPA) adds or removes Pods automatically based on load.",PersistentVolumeClaim:"A PersistentVolumeClaim (PVC) asks the cluster for storage that survives Pod restarts.",Namespace:"A Namespace is a folder for resources. Names only need to be unique inside one namespace.",PodDisruptionBudget:"A PodDisruptionBudget limits how many Pods can be taken down at once during voluntary disruptions such as node upgrades."},eo=[["*","apiVersion","Which version of the Kubernetes API defines this object."],["*","kind","The type of object."],["*","metadata.name","The object\u2019s name, unique per kind within its namespace."],["*","metadata.namespace","The namespace it lives in. Omitted means \u201Cdefault\u201D (or the one you pass to kubectl -n)."],["*","metadata.labels","Key/value tags. Other objects find this one by its labels."],["*","metadata.annotations","Extra notes for tools; not used for selection."],["*","spec.replicas","How many identical Pods to keep running."],["*","spec.selector","How the controller recognises the Pods it owns."],["*","spec.selector.matchLabels","Pods with all of these labels belong to this object. Must match the Pod template labels."],["*","spec.strategy","How Pods are replaced during an update (RollingUpdate by default)."],["*","spec.template","The blueprint for every Pod this object creates."],["*","spec.template.metadata.labels","Labels stamped on every Pod. Services and selectors use them to find the Pods."],["*","spec.template.spec.containers","The containers that run inside each Pod."],["*","*containers[].name","The container\u2019s name, used in logs and kubectl exec."],["*","*containers[].image","The container image to run. Pin a version tag."],["*","*containers[].ports","Ports the app listens on. Informational, but Services and probes refer to them."],["*","*containers[].env","Environment variables passed to the app."],["*","*containers[].envFrom","Load every key of a ConfigMap or Secret as environment variables."],["*","*containers[].resources.requests","Guaranteed CPU and memory. The scheduler uses it to pick a node."],["*","*containers[].resources.limits","The most CPU and memory the container may use. Above the memory limit it is killed (OOMKilled)."],["*","*containers[].readinessProbe","Check that decides when the Pod may receive traffic."],["*","*containers[].livenessProbe","Check that restarts the container if it stops responding."],["*","*containers[].startupProbe","Gives slow-starting apps time before the other probes begin."],["*","*containers[].securityContext","Security settings such as running as non-root."],["*","*containers[].volumeMounts","Where volumes appear inside the container\u2019s filesystem."],["*","*.spec.volumes","Storage the Pod can mount: ConfigMaps, Secrets, PVCs or scratch space."],["*","*.spec.securityContext","Security settings applied to every container in the Pod."],["*","*.spec.initContainers","Containers that run to completion before the main containers start."],["Service","spec.type","ClusterIP (inside the cluster only), NodePort (a port on every node) or LoadBalancer (a cloud load balancer)."],["Service","spec.selector","Traffic goes to Pods with all of these labels."],["Service","spec.ports","Which ports the Service exposes and where it forwards them."],["Service","spec.ports[].port","The port clients connect to on the Service."],["Service","spec.ports[].targetPort","The port on the Pod that receives the traffic. Defaults to port."],["Service","spec.ports[].nodePort","For NodePort/LoadBalancer: the port opened on every node (30000\u201332767)."],["Ingress","spec.ingressClassName","Which ingress controller should handle this Ingress."],["Ingress","spec.rules","Host and path rules that decide which Service gets a request."],["Ingress","spec.rules[].host","Only requests for this host name match."],["Ingress","spec.rules[].http.paths[].pathType","How the path is matched: Prefix, Exact or ImplementationSpecific."],["Ingress","spec.tls","HTTPS certificates, read from a Secret."],["ConfigMap","data","The settings, as key/value pairs."],["Secret","type","Opaque means generic key/value data."],["Secret","data","Values encoded in base64 (encoded, not encrypted)."],["Secret","stringData","Plain-text values that Kubernetes encodes into data for you."],["HorizontalPodAutoscaler","spec.scaleTargetRef","The workload this autoscaler resizes."],["HorizontalPodAutoscaler","spec.minReplicas","Never scale below this many Pods."],["HorizontalPodAutoscaler","spec.maxReplicas","Never scale above this many Pods."],["HorizontalPodAutoscaler","spec.metrics","What to measure when deciding to scale."],["CronJob","spec.schedule","When to run, in cron format: minute hour day-of-month month day-of-week."],["CronJob","spec.concurrencyPolicy","What to do if the previous run is still going: Allow, Forbid or Replace."],["*","spec.backoffLimit","How many times to retry a failed Job before giving up (default 6)."],["*","*restartPolicy","Whether containers restart when they exit: Always, OnFailure or Never."],["PersistentVolumeClaim","spec.accessModes","ReadWriteOnce: one node can mount it. ReadWriteMany: many nodes can."],["PersistentVolumeClaim","spec.resources.requests.storage","How much storage to ask for."],["PersistentVolumeClaim","spec.storageClassName","Which kind of storage to provision."]];function no(e){return e.map(n=>typeof n=="number"?"[]":`.${n}`).join("").replace(/^\./,"").replace(/\.\[\]/g,"[]")}function ro(e,n){return e.startsWith("*")?n.endsWith(e.slice(1))&&e.length>1:e===n}function to(e){if(Array.isArray(e))return`${e.length} item${e.length===1?"":"s"}`;if(b(e)){let r=Object.keys(e);return r.length<=3?r.map(t=>b(e[t])||Array.isArray(e[t])?t:`${t}: ${e[t]}`).join(", "):`${r.length} keys`}let n=String(e);return n.length>48?`${n.slice(0,45)}\u2026`:n}function io(e,{limit:n=60}={}){let r=[],t=new Set,i=(a,o)=>{if(!(r.length>=n)){if(o.length>0){let s=no(o),l=eo.find(([c,u])=>(c==="*"||c===e.kind)&&ro(u,s));l&&!t.has(`${s}|${JSON.stringify(o.filter(c=>typeof c=="number"))}`)&&(t.add(`${s}|${JSON.stringify(o.filter(c=>typeof c=="number"))}`),r.push({path:o.map(c=>typeof c=="number"?`[${c}]`:c).join(".").replace(/\.\[/g,"["),value:to(a),meaning:l[2]}))}Array.isArray(a)?a.forEach((s,l)=>i(s,[...o,l])):b(a)&&o.length<12&&Object.keys(a).forEach(s=>i(a[s],[...o,s]))}};return i(e,[]),r}function oo(e){if(e===void 0)return null;let n=String(e),r=n.endsWith("m")?Number(n.slice(0,-1))/1e3:Number(n);return Number.isFinite(r)?`${n} CPU (${r} core${r===1?"":"s"})`:n}function ao(e){let n=[`runs ${e.image?`the image ${e.image}`:"no image (missing!)"}`],r=(Array.isArray(e.ports)?e.ports:[]).filter(b).map(l=>l.containerPort).filter(l=>l!==void 0);r.length&&n.push(`listens on port${r.length>1?"s":""} ${r.join(", ")}`);let t=h(e,["resources","requests"],{})||{},i=h(e,["resources","limits"],{})||{};(t.cpu||t.memory)&&n.push(`is guaranteed ${[t.cpu&&oo(t.cpu),t.memory&&`${t.memory} of memory`].filter(Boolean).join(" and ")}`),i.memory&&n.push(`is restarted if it uses more than ${i.memory} of memory`);let a=Array.isArray(e.env)?e.env.length:0;a&&n.push(`gets ${a} environment variable${a>1?"s":""}`);let o=n.pop(),s=n.length===0?o:n.length===1?`${n[0]} and ${o}`:`${n.join(", ")}, and ${o}`;return`Container \u201C${e.name||"unnamed"}\u201D ${s}.`}function Jn(e){let n=e.kind,r=S(e),t=T(e),i=[];if(["Deployment","StatefulSet","ReplicaSet"].includes(n)){let a=h(e,["spec","replicas"]);i.push(`Keeps ${a===void 0?"1 Pod (the default, since replicas is not set)":`${a} Pod${Number(a)===1?"":"s"}`} running.`)}if(n==="DaemonSet"&&i.push("Runs one Pod on every node."),n==="CronJob"){let a=h(e,["spec","schedule"]),o=zn(a);i.push(o?`${o} Schedule: \u201C${a}\u201D.`:`Runs on the schedule \u201C${a}\u201D.`)}if(n==="Job"&&i.push(`Retries up to ${h(e,["spec","backoffLimit"],6)} times if it fails.`),F(e).length){let a=R(e);n!=="Pod"&&Object.keys(a).length&&i.push(`Every Pod it creates is labeled ${j(a)}.`),F(e).forEach(({container:o})=>i.push(ao(o)))}if(n==="Service"){let a=h(e,["spec","type"],"ClusterIP"),o={ClusterIP:`reachable only inside the cluster, at ${r}.${t}.svc.cluster.local`,NodePort:"reachable on a port of every node\u2019s IP address",LoadBalancer:"exposed to the internet through a cloud load balancer",ExternalName:`an alias for the external host ${h(e,["spec","externalName"],"?")}`}[a]||a;i.push(`Type ${a}: ${o}.`);let s=h(e,["spec","selector"]);b(s)&&i.push(`Sends traffic to Pods labeled ${j(s)}.`),(h(e,["spec","ports"],[])||[]).filter(b).forEach(l=>{i.push(`Port ${l.port} \u2192 port ${l.targetPort!==void 0?l.targetPort:l.port} on the Pods${l.nodePort?` (node port ${l.nodePort})`:""}.`)})}if(n==="Ingress"&&((h(e,["spec","rules"],[])||[]).filter(b).forEach(a=>{(h(a,["http","paths"],[])||[]).filter(b).forEach(o=>{let s=ae({spec:{rules:[{http:{paths:[o]}}]}})[0];s&&i.push(`Requests to ${a.host||"any host"}${o.path||"/"} go to Service \u201C${s.service}\u201D on port ${s.portName||s.portNumber}.`)})}),h(e,["spec","tls"])&&i.push("Serves HTTPS using the certificate in the TLS Secret.")),n==="HorizontalPodAutoscaler"){let a=h(e,["spec","scaleTargetRef"],{})||{},s=(h(e,["spec","metrics"],[])||[]).find(c=>h(c,["resource","name"])==="cpu"),l=h(s,["resource","target","averageUtilization"])??h(e,["spec","targetCPUUtilizationPercentage"])??80;i.push(`Keeps ${a.kind} \u201C${a.name}\u201D between ${h(e,["spec","minReplicas"],1)} and ${h(e,["spec","maxReplicas"],"?")} Pods, adding Pods when average CPU use is above ${l}% of what they requested.`)}if(n==="ConfigMap"||n==="Secret"){let a=[...Object.keys(b(e.data)?e.data:{}),...Object.keys(b(e.stringData)?e.stringData:{})];i.push(a.length?`Holds ${a.length} key${a.length>1?"s":""}: ${a.join(", ")}.`:"Holds no keys yet.")}return n==="PersistentVolumeClaim"&&i.push(`Requests ${h(e,["spec","resources","requests","storage"],"an unspecified amount of")} storage (${(h(e,["spec","accessModes"],[])||[]).join(", ")||"no access mode"}).`),{kind:n,name:r,namespace:t,whatIs:Zi[n]||`${n} is a resource type this tool does not explain in detail yet.`,sentences:i,fields:io(e)}}function Qn(e,n){let r=Te[n.ruleId],t=e[n.resourceIndex];return!r||!r.fix||!t?!1:(r.fix(t.obj,n.data||{},{resources:e}),!0)}function Xn(e,n){let{resources:r,errors:t}=fe(e);if(t.length>0)return{text:e,applied:!1,reason:"Fix the YAML syntax errors first."};let i=Ae(r).find(a=>a.id===n);return!i||!i.fix?{text:e,applied:!1,reason:"This finding has no automatic fix."}:(Qn(r,i),{text:qe(r.map(a=>a.obj)),applied:!0,finding:i})}function Zn(e,{maxPasses:n=6}={}){let{resources:r,errors:t}=fe(e);if(t.length>0)return{text:e,applied:[],reason:"Fix the YAML syntax errors first."};let i=[];for(let a=0;a<n;a+=1){let o=Ae(r).filter(s=>s.fix);if(o.length===0)break;o.forEach(s=>{Qn(r,s)&&i.push(s)})}return i.length===0?{text:e,applied:i}:{text:qe(r.map(a=>a.obj)),applied:i}}var Se=[{id:"first-app",title:"My first web app (from a tutorial)",description:"A Deployment, Service and Ingress copied from a tutorial. It applies without errors\u2026 and then nothing works.",yaml:`# A typical first deployment: it looks fine, but traffic never arrives.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx
+          ports:
+            - containerPort: 80
+          env:
+            - name: DB_PASSWORD
+              value: hunter2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: frontend
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /
+            backend:
+              service:
+                name: web
+                port:
+                  number: 8080
+`},{id:"production-ready",title:"Production-ready app (scores 100)",description:"The same app done right: pinned image, probes, requests and limits, non-root, config in a ConfigMap and credentials in a Secret reference.",yaml:`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+data:
+  LOG_LEVEL: info
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  labels:
+    app: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.27
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: web-config
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: web
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: shop.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web
+                port:
+                  number: 80
+`},{id:"old-tutorial",title:"Copied from a 2018 tutorial",description:"API versions that were removed years ago. Current clusters answer \u201Cno matches for kind\u201D.",yaml:`apiVersion: extensions/v1beta1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: hashicorp/http-echo:1.0
+          args: ["-text=hello"]
+          ports:
+            - containerPort: 5678
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          readinessProbe:
+            tcpSocket:
+              port: 5678
+          livenessProbe:
+            tcpSocket:
+              port: 5678
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+---
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: nightly-report
+spec:
+  schedule: "30 2 * * 1-5"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: report
+              image: busybox:1.36
+              command: ["sh", "-c", "echo building report"]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 32Mi
+              securityContext:
+                runAsNonRoot: true
+                allowPrivilegeEscalation: false
+`},{id:"autoscaling",title:"Autoscaler that never scales",description:"The HPA is created, kubectl shows <unknown>/50%, and the app falls over under load. Why?",yaml:`apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+spec:
+  selector:
+    matchLabels:
+      app: checkout
+  template:
+    metadata:
+      labels:
+        app: checkout
+    spec:
+      containers:
+        - name: checkout
+          image: ghcr.io/example/checkout:2.4.1
+          ports:
+            - containerPort: 3000
+          resources:
+            limits:
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: checkout
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: checkout
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+`},{id:"security",title:"Monitoring agent with too much power",description:"A node agent that is privileged, shares the host network and stores a token the wrong way.",yaml:`apiVersion: v1
+kind: Secret
+metadata:
+  name: agent-token
+type: Opaque
+data:
+  token: my-plain-text-token
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: node-agent
+  template:
+    metadata:
+      labels:
+        app: node-agent
+    spec:
+      hostNetwork: true
+      containers:
+        - name: agent
+          image: prom/node-exporter:v1.8.2
+          ports:
+            - containerPort: 9100
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: root
+              mountPath: /host
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: root
+          hostPath:
+            path: /
+`}],er=Object.fromEntries(Se.map(e=>[e.id,e]));function so(e){let n="";return e.forEach(r=>{n+=String.fromCharCode(r)}),btoa(n).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}function lo(e){let n=e.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((e.length+3)%4),r=atob(n);return Uint8Array.from(r,t=>t.charCodeAt(0))}function nr(e){return`m=${so(new TextEncoder().encode(e))}`}function rr(e){let n=String(e||"").replace(/^#/,""),r=/(?:^|&)m=([A-Za-z0-9_-]+)/.exec(n);if(!r)return null;try{return new TextDecoder("utf-8",{fatal:!0}).decode(lo(r[1]))}catch{return null}}function d(e,n={},...r){let t=document.createElement(e);return Object.entries(n||{}).forEach(([i,a])=>{a===!1||a===null||a===void 0||(i==="class"?t.className=a:i.startsWith("on")&&typeof a=="function"?t.addEventListener(i.slice(2),a):i==="text"?t.textContent=a:t.setAttribute(i,a===!0?"":String(a)))}),r.flat(1/0).forEach(i=>{i==null||i===!1||t.append(i instanceof Node?i:document.createTextNode(String(i)))}),t}var co="http://www.w3.org/2000/svg";function P(e,n={},...r){let t=document.createElementNS(co,e);return Object.entries(n||{}).forEach(([i,a])=>{a!=null&&a!==!1&&t.setAttribute(i,String(a))}),r.flat(1/0).forEach(i=>{i==null||i===!1||t.append(i instanceof Node?i:document.createTextNode(String(i)))}),t}var tr={Ingress:0,Service:1,HorizontalPodAutoscaler:1,PodDisruptionBudget:1,ConfigMap:3,Secret:3,PersistentVolumeClaim:3},uo=["Entry","Routing & scaling","Workloads","Config & storage"];function ir(e){return e in tr?tr[e]:G.has(e)?2:3}var Q=(e,n,r)=>`${e}/${n}/${r}`;function or(e){let n=new Map,r=[];e.forEach(a=>{let o=Q(a.obj.kind,T(a.obj),S(a.obj));n.has(o)||n.set(o,{id:o,kind:a.obj.kind,name:S(a.obj),column:ir(a.obj.kind),missing:!1,resourceIndex:a.index})});let t=(a,o,s,l=ir(a))=>{let c=`ghost:${Q(a,o,s)}`;return n.has(c)||n.set(c,{id:c,kind:a,name:s,column:l,missing:!0,resourceIndex:null}),c},i=e.filter(a=>G.has(a.obj.kind));return e.forEach(a=>{let o=a.obj,s=T(o),l=Q(o.kind,s,S(o));if(o.kind==="Ingress"&&ae(o).forEach(c=>{let u=e.find(y=>y.obj.kind==="Service"&&S(y.obj)===c.service&&T(y.obj)===s),p=c.portName||c.portNumber;if(!u){r.push({from:l,to:t("Service",s,c.service),label:`port ${p}`,broken:!0});return}let f=(h(u.obj,["spec","ports"],[])||[]).filter(b),g=f.length===0||f.some(y=>c.portName?y.name===c.portName:Number(y.port)===Number(c.portNumber));r.push({from:l,to:Q("Service",s,c.service),label:`port ${p}`,broken:!g})}),o.kind==="Service"||o.kind==="PodDisruptionBudget"){let c=o.kind==="Service"?h(o,["spec","selector"]):h(o,["spec","selector","matchLabels"]);if(b(c)&&Object.keys(c).length>0){let u=i.filter(p=>T(p.obj)===s&&ne(c,R(p.obj)));u.forEach(p=>r.push({from:l,to:Q(p.obj.kind,s,S(p.obj)),label:"selects",broken:!1})),u.length===0&&r.push({from:l,to:t("Pods",s,j(c),2),label:"selects",broken:!0})}}if(o.kind==="HorizontalPodAutoscaler"){let c=h(o,["spec","scaleTargetRef"],{})||{},u=e.find(y=>y.obj.kind===c.kind&&S(y.obj)===c.name&&T(y.obj)===s),p=u?Q(c.kind,s,c.name):t(c.kind||"Workload",s,c.name||"?",2),f=h(o,["spec","minReplicas"],1),g=h(o,["spec","maxReplicas"],"?");r.push({from:l,to:p,label:`scales ${f}\u2013${g}`,broken:!u})}if(G.has(o.kind)){let c=new Map,u=(f,g,y)=>{g&&!c.has(`${f}/${g}`)&&c.set(`${f}/${g}`,{kind:f,name:g,label:y})};F(o,{includeInit:!0}).forEach(({container:f})=>{(Array.isArray(f.env)?f.env:[]).forEach(g=>{u("ConfigMap",h(g,["valueFrom","configMapKeyRef","name"]),"env"),u("Secret",h(g,["valueFrom","secretKeyRef","name"]),"env")}),(Array.isArray(f.envFrom)?f.envFrom:[]).forEach(g=>{u("ConfigMap",h(g,["configMapRef","name"]),"envFrom"),u("Secret",h(g,["secretRef","name"]),"envFrom")})});let p=Y(o)||{};(Array.isArray(p.volumes)?p.volumes:[]).forEach(f=>{u("ConfigMap",h(f,["configMap","name"]),"mounts"),u("Secret",h(f,["secret","secretName"]),"mounts"),u("PersistentVolumeClaim",h(f,["persistentVolumeClaim","claimName"]),"mounts")}),c.forEach(({kind:f,name:g,label:y})=>{let v=e.some(w=>w.obj.kind===f&&S(w.obj)===g&&T(w.obj)===s);r.push({from:l,to:v?Q(f,s,g):t(f,s,g),label:y,broken:!v,optional:!0})})}}),{nodes:[...n.values()],edges:r}}function ar(e,{nodeWidth:n=190,nodeHeight:r=56,colGap:t=96,rowGap:i=26,top:a=44,left:o=16}={}){let s=[[],[],[],[]];e.nodes.forEach(y=>s[y.column].push(y));let l=s.map((y,v)=>y.length?v:-1).filter(y=>y>=0),c=new Map(l.map((y,v)=>[y,o+v*(n+t)])),u=Math.max(1,...s.map(y=>y.length)),p=a+u*(r+i),f=new Map;s.forEach((y,v)=>{let w=(u-y.length)*(r+i)/2;y.forEach((E,k)=>f.set(E.id,{x:c.get(v),y:a+w+k*(r+i),w:n,h:r}))});let g=o*2+Math.max(1,l.length)*n+Math.max(0,l.length-1)*t;return{positions:f,width:g,height:p,columns:l.map(y=>({title:uo[y],x:c.get(y)}))}}var po={Ingress:"#8b5cf6",Service:"#3a6df0",HorizontalPodAutoscaler:"#0ea5e9",PodDisruptionBudget:"#0ea5e9",Deployment:"#12927b",StatefulSet:"#12927b",DaemonSet:"#12927b",ReplicaSet:"#12927b",Pod:"#12927b",Job:"#12927b",CronJob:"#12927b",ConfigMap:"#d97706",Secret:"#db2777",PersistentVolumeClaim:"#64748b"},fo=(e,n)=>e.length>n?`${e.slice(0,n-1)}\u2026`:e;function sr(e,n,{onSelect:r}={}){if(e.replaceChildren(),n.length===0){e.append(d("div",{class:"empty"},d("div",{class:"big","aria-hidden":"true"},"\u{1F5FA}\uFE0F"),d("h3",{},"Nothing to map yet"),d("p",{},"Add a Deployment and a Service to see how traffic reaches your Pods.")));return}let t=or(n),i=ar(t),a=P("svg",{viewBox:`0 0 ${i.width} ${i.height}`,role:"group",preserveAspectRatio:"xMinYMin meet","aria-labelledby":"map-title map-desc"}),o=t.edges.filter(u=>u.broken).length;a.append(P("title",{id:"map-title"},"Traffic and dependency map"),P("desc",{id:"map-desc"},`${t.nodes.length} resources, ${t.edges.length} connections, ${o} broken. A text version follows the diagram.`));let s=P("defs");s.append(P("marker",{id:"arrow",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"},P("path",{d:"M0,0 L10,5 L0,10 z",fill:"var(--accent-2)"})),P("marker",{id:"arrow-broken",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"},P("path",{d:"M0,0 L10,5 L0,10 z",fill:"var(--error)"}))),a.append(s),i.columns.forEach(u=>a.append(P("text",{class:"map-col-title",x:u.x+2,y:24},u.title)));let l=P("g"),c=P("g");t.edges.forEach(u=>{let p=i.positions.get(u.from),f=i.positions.get(u.to);if(!p||!f)return;let g=f.x>p.x,y=g?p.x+p.w:p.x,v=g?f.x:f.x+f.w,w=p.y+p.h/2,E=f.y+f.h/2,k=Math.max(30,Math.abs(v-y)/2),mr=g?`M${y},${w} C${y+k},${w} ${v-k},${E} ${v},${E}`:`M${y},${w} C${y-k},${w} ${v+k},${E} ${v},${E}`;l.append(P("path",{class:`map-edge${u.broken?" broken":""}`,d:mr,"marker-end":`url(#${u.broken?"arrow-broken":"arrow"})`})),c.append(P("text",{class:`map-edge-label${u.broken?" broken":""}`,x:(y+v)/2,y:(w+E)/2-6,"text-anchor":"middle"},u.broken?`\u2715 ${u.label}`:u.label))}),a.append(l),t.nodes.forEach(u=>{let p=i.positions.get(u.id),f=P("g",{class:`map-node${u.missing?" missing":""}`,transform:`translate(${p.x},${p.y})`});if(f.append(P("rect",{width:p.w,height:p.h,rx:10}),P("rect",{class:"bar",width:6,height:p.h,rx:3,fill:u.missing?"var(--error)":po[u.kind]||"#64748b"}),P("text",{class:"k",x:16,y:21},u.missing?`${u.kind} \xB7 missing`:u.kind),P("text",{class:"n",x:16,y:41},fo(u.name,20)),P("title",{},`${u.kind} ${u.name}${u.missing?" (not found)":""}`)),!u.missing&&r){f.setAttribute("tabindex","0"),f.setAttribute("role","button"),f.setAttribute("aria-label",`${u.kind} ${u.name}: show in editor`),f.style.cursor="pointer";let g=()=>r(u.resourceIndex);f.addEventListener("click",g),f.addEventListener("keydown",y=>{(y.key==="Enter"||y.key===" ")&&(y.preventDefault(),g())})}a.append(f)}),a.append(c),e.append(d("p",{class:"what"},o?`\u26A0\uFE0F ${o} broken connection${o===1?"":"s"}: traffic or configuration will not reach its target. Red dashed lines show where.`:"Every connection resolves: traffic can flow from entry point to Pods."),d("div",{class:"map-wrap"},a),d("div",{class:"legend"},d("span",{},d("i"),"works"),d("span",{},d("i",{class:"broken"}),"broken or missing"),d("span",{},"Click a box to jump to it in the editor.")),d("h3",{},"Connections"),t.edges.length===0?d("p",{class:"what"},"These resources do not refer to each other."):d("ul",{class:"connections"},t.edges.map(u=>{let p=t.nodes.find(y=>y.id===u.from),f=t.nodes.find(y=>y.id===u.to),g=u.broken?f.missing?u.optional?" (not in this file)":" (no match: broken)":" (port mismatch: broken)":"";return d("li",{class:u.broken?"broken":""},`${p.kind} \u201C${p.name}\u201D ${u.label} \u2192 ${f.kind} \u201C${f.name}\u201D${g}`)})))}var A=e=>document.getElementById(e),m={yaml:A("yaml"),gutter:A("gutter"),status:A("status"),sample:A("sample"),sampleDesc:A("sample-desc"),fileInput:A("file-input"),uploadBtn:A("upload-btn"),shareBtn:A("share-btn"),clearBtn:A("clear-btn"),score:A("score"),ringBar:A("ring-bar"),ring:A("ring"),grade:A("grade"),gradeSub:A("grade-sub"),chips:A("chips"),fixAll:A("fix-all"),countReview:A("count-review"),countChanges:A("count-changes"),panels:{review:A("panel-review"),explain:A("panel-explain"),map:A("panel-map"),changes:A("panel-changes")},toast:A("toast"),toastText:A("toast-text"),toastAction:A("toast-action"),announcer:A("announcer"),theme:A("theme-toggle")},I={baseline:"",history:[],review:null,timer:null,toastTimer:null},ho=2*Math.PI*44;function mo(e=new Set){let n=m.yaml.value.split(`
+`).length,r=document.createDocumentFragment();for(let t=1;t<=n;t+=1)e.has(t)?r.append(d("span",{class:"err",title:"Problem on this line"},`\u25CF ${t}`),`
+`):r.append(`${t}
+`);m.gutter.replaceChildren(r),m.gutter.scrollTop=m.yaml.scrollTop}function he(e){let n=m.yaml.value.split(`
+`),r=Math.min(Math.max(1,e),n.length),t=n.slice(0,r-1).reduce((a,o)=>a+o.length+1,0);m.yaml.focus(),m.yaml.setSelectionRange(t,t+n[r-1].length);let i=parseFloat(getComputedStyle(m.yaml).lineHeight)||21;m.yaml.scrollTop=Math.max(0,(r-3)*i)}function X(e,{baseline:n=!1,record:r=!0}={}){r&&m.yaml.value!==e&&I.history.push(m.yaml.value),I.history.length>50&&I.history.shift(),m.yaml.value=e,n&&(I.baseline=e,I.history=[]),fr()}function fr(){let e=m.yaml.value,n=Kn(e);I.review=n,mo(new Set(n.errors.map(r=>r.line))),go(n),yo(n),xo(n),bo(n),sr(m.panels.map,n.resources,{onSelect:r=>he(n.resources[r].line)}),vo()}function lr(){clearTimeout(I.timer),I.timer=setTimeout(fr,200)}function go(e){let n=e.resources.length,r=[d("span",{},`${n} resource${n===1?"":"s"} found`)];e.errors.length&&(r.push(d("span",{class:"bad"},`${e.errors.length} YAML problem${e.errors.length===1?"":"s"}:`)),e.errors.slice(0,3).forEach(t=>r.push(d("button",{class:"linkish",type:"button",onclick:()=>he(t.line)},`line ${t.line}`)))),m.status.replaceChildren(...r)}function yo(e){let n=m.yaml.value.trim()==="",r=n?0:e.score;m.score.textContent=n?"\u2013":String(r),m.ringBar.setAttribute("stroke-dashoffset",String(ho*(1-r/100)));let t=n?"ok":e.grade.tone;m.ring.className=`ring tone-${t}`,m.ringBar.setAttribute("class",`ring-bar tone-${t}`),n?(m.grade.textContent="Paste a manifest",m.gradeSub.textContent="Or pick an example. KubeMentor checks it as you type."):e.errors.length?(m.grade.textContent="Fix the YAML first",m.gradeSub.textContent="The file has syntax problems, so Kubernetes would reject it."):(m.grade.textContent=e.grade.label,m.gradeSub.textContent=e.findings.length===0?"No problems found. Read the Explain tab to learn what each part does.":`${e.findings.length} thing${e.findings.length===1?"":"s"} to look at before you kubectl apply.`);let i=[];[["error","must fix","\u26D4"],["warning","should fix","\u26A0\uFE0F"],["info","tip","\u{1F4A1}"]].forEach(([a,o,s])=>{let l=e.counts[a];l&&i.push(d("span",{class:`chip ${a}`},d("span",{"aria-hidden":"true"},s),`${l} ${o}${a==="info"&&l>1?"s":""}`))}),m.chips.replaceChildren(...i),m.fixAll.disabled=e.fixable===0,m.fixAll.textContent=e.fixable?`\u2728 Fix ${e.fixable} issue${e.fixable===1?"":"s"} automatically`:"\u2728 Nothing to auto-fix",m.countReview.textContent=String(e.findings.length+e.errors.length),m.announcer.textContent=n?"":`Score ${r} out of 100. ${e.counts.error} must fix, ${e.counts.warning} should fix, ${e.counts.info} tip${e.counts.info===1?"":"s"}.`}function xo(e){let n=m.panels.review,r=[];e.errors.length&&r.push(d("div",{class:"parse-errors",role:"alert"},d("strong",{},"The YAML could not be read"),d("ul",{},e.errors.map(t=>d("li",{},d("button",{class:"res-link",type:"button",onclick:()=>he(t.line)},`line ${t.line}`)," ",t.message))))),!e.findings.length&&!e.errors.length&&r.push(m.yaml.value.trim()===""?d("div",{class:"empty"},d("div",{class:"big","aria-hidden":"true"},"\u{1F4DD}"),d("h3",{},"Nothing to review yet"),d("p",{},"Paste a Deployment, Service, Ingress or any other manifest, open a file, or choose an example above.")):d("div",{class:"empty"},d("div",{class:"big","aria-hidden":"true"},"\u{1F680}"),d("h3",{},"Ready to launch"),d("p",{},"No problems found. Open the Explain tab to see what every field does."))),e.findings.forEach(t=>{let i={error:"Must fix",warning:"Should fix",info:"Tip"}[t.severity];r.push(d("article",{class:`finding ${t.severity}`,"aria-label":`${i}: ${t.title}`},d("header",{},d("span",{class:`sev ${t.severity}`},i),d("h3",{},t.title),d("button",{class:"res-link",type:"button",title:"Show in editor",onclick:()=>he(t.line)},`${t.resource} \xB7 line ${t.line}`)),d("p",{class:"msg"},t.message),d("details",{},d("summary",{},"Why it matters"),d("p",{class:"why"},t.why," ",d("a",{href:t.docs,target:"_blank",rel:"noopener noreferrer"},"Kubernetes docs \u2197"))),d("div",{class:"actions"},t.fix?d("button",{class:"btn",type:"button","data-fix":t.id,onclick:()=>ko(t)},`\u{1F527} ${t.fix.label}`):d("span",{class:"note"},"Needs a human decision: no automatic fix."),t.fix&&t.fix.note?d("span",{class:"note"},t.fix.note):null,d("span",{class:"category"},t.category))))}),n.replaceChildren(...r)}function bo(e){let n=m.panels.explain;if(!e.resources.length){n.replaceChildren(d("div",{class:"empty"},d("div",{class:"big","aria-hidden":"true"},"\u{1F4D6}"),d("h3",{},"Nothing to explain yet"),d("p",{},"Every resource you add gets a plain-English summary and a field-by-field guide.")));return}n.replaceChildren(...e.resources.map(r=>{let t=Jn(r.obj);return d("article",{class:"res-card"},d("header",{},d("span",{class:"kind"},t.kind),d("h3",{},t.name),t.namespace!=="default"?d("span",{class:"category"},`namespace ${t.namespace}`):null,d("button",{class:"res-link",type:"button",onclick:()=>he(r.line)},`line ${r.line}`)),d("p",{class:"what"},t.whatIs),t.sentences.length?d("ul",{},t.sentences.map(i=>d("li",{},i))):null,t.fields.length?d("details",{},d("summary",{},`Field by field (${t.fields.length})`),d("table",{class:"fields"},d("thead",{},d("tr",{},d("th",{scope:"col"},"Field"),d("th",{scope:"col"},"Value"),d("th",{scope:"col"},"What it means"))),d("tbody",{},t.fields.map(i=>d("tr",{},d("td",{},d("code",{},i.path)),d("td",{class:"val"},i.value),d("td",{},i.meaning)))))):null)}))}function vo(){let e=m.panels.changes,n=m.yaml.value,r=qn(I.baseline,n),t=Vn(r);if(m.countChanges.textContent=String(t.add+t.del),t.add+t.del===0){e.replaceChildren(d("div",{class:"empty"},d("div",{class:"big","aria-hidden":"true"},"\u{1F9FE}"),d("h3",{},"No changes yet"),d("p",{},"When you apply fixes, every changed line shows up here so you can see exactly what KubeMentor did and learn from it.")));return}e.replaceChildren(d("div",{class:"diff-head"},d("span",{class:"stats"},`+${t.add} added, \u2212${t.del} removed since you loaded this file. Comments are not kept in fixed output.`),d("button",{class:"btn",type:"button",onclick:Ao},"\u{1F4CB} Copy YAML"),d("button",{class:"btn",type:"button",onclick:So},"\u2B07 Download"),d("button",{class:"btn",type:"button",onclick:dr,disabled:I.history.length===0},"\u21B6 Undo")),d("div",{class:"diff",role:"region","aria-label":"Line-by-line changes"},r.map(i=>d("div",{class:i.type},d("span",{class:"sr-only"},i.type==="add"?"added: ":i.type==="del"?"removed: ":""),i.text))))}function W(e,{undoable:n=!1}={}){clearTimeout(I.toastTimer),m.toastText.textContent=e,m.toastAction.hidden=!n,m.toast.hidden=!1,I.toastTimer=setTimeout(()=>{m.toast.hidden=!0},5e3)}function ko(e){let n=Xn(m.yaml.value,e.id);if(!n.applied){W(n.reason);return}X(n.text),W(`Fixed: ${e.title}`,{undoable:!0}),(m.panels.review.querySelector("[data-fix]")||m.panels.review).focus()}function wo(){let e=I.review.score,n=Zn(m.yaml.value);if(!n.applied.length){W(n.reason||"Nothing to fix automatically.");return}X(n.text),W(`Applied ${n.applied.length} fix${n.applied.length===1?"":"es"}: score ${e} \u2192 ${I.review.score}`,{undoable:!0}),de("changes")}function dr(){I.history.length&&(X(I.history.pop(),{record:!1}),W("Undone"))}async function hr(e,n){try{await navigator.clipboard.writeText(e),W(n)}catch{W("Copy failed: your browser blocked clipboard access.")}}function Ao(){hr(m.yaml.value,"YAML copied to clipboard")}function So(){let e=URL.createObjectURL(new Blob([m.yaml.value],{type:"text/yaml"})),n=d("a",{href:e,download:"manifest.fixed.yaml"});document.body.append(n),n.click(),n.remove(),setTimeout(()=>URL.revokeObjectURL(e),1e3)}function Co(){let e=nr(m.yaml.value),n=`${location.origin}${location.pathname}#${e}`;history.replaceState(null,"",`#${e}`),hr(n,n.length>8e3?"Link copied (it is long: some apps may cut it)":"Share link copied. The YAML lives in the link itself, not on a server.")}function cr(e){let n=er[e];n&&(m.sample.value=e,m.sampleDesc.textContent=n.description,m.sampleDesc.hidden=!1,X(n.yaml,{baseline:!0}))}function ur(e){if(e){if(e.size>we){W("That file is too large (limit 512 KB).");return}e.text().then(n=>{m.sample.value="",m.sampleDesc.textContent=`Opened ${e.name}. It stays on your computer.`,X(n,{baseline:!0})})}}var V=["review","explain","map","changes"];function de(e,n=!1){V.forEach(r=>{let t=A(`tab-${r}`),i=r===e;t.setAttribute("aria-selected",String(i)),t.tabIndex=i?0:-1,m.panels[r].hidden=!i,i&&n&&t.focus()})}function pr(e){document.documentElement.dataset.theme=e,m.theme.textContent=e==="dark"?"\u2600\uFE0F Light":"\u{1F319} Dark",m.theme.setAttribute("aria-pressed",String(e==="dark")),m.theme.setAttribute("aria-label",e==="dark"?"Switch to light theme":"Switch to dark theme");try{localStorage.setItem("kubementor-theme",e)}catch{}}function $o(){m.sample.append(d("option",{value:""},"Choose an example\u2026"),...Se.map(r=>d("option",{value:r.id},r.title))),m.sample.addEventListener("change",()=>{m.sample.value&&cr(m.sample.value)}),m.yaml.addEventListener("input",lr),m.yaml.addEventListener("scroll",()=>{m.gutter.scrollTop=m.yaml.scrollTop}),m.yaml.addEventListener("keydown",r=>{if(r.key==="Tab"&&!r.shiftKey&&!r.ctrlKey&&!r.metaKey&&!r.altKey){if(I.escaped){I.escaped=!1;return}r.preventDefault(),m.yaml.setRangeText("  ",m.yaml.selectionStart,m.yaml.selectionEnd,"end"),lr()}I.escaped=r.key==="Escape"}),m.yaml.addEventListener("dragover",r=>r.preventDefault()),m.yaml.addEventListener("drop",r=>{r.preventDefault(),ur(r.dataTransfer.files[0])}),m.fileInput.addEventListener("change",()=>{ur(m.fileInput.files[0]),m.fileInput.value=""}),m.uploadBtn.addEventListener("keydown",r=>{(r.key==="Enter"||r.key===" ")&&(r.preventDefault(),m.fileInput.click())}),m.shareBtn.addEventListener("click",Co),m.clearBtn.addEventListener("click",()=>{m.sample.value="",m.sampleDesc.textContent="Paste your own manifest. Several documents separated by --- are fine.",X("",{baseline:!0}),m.yaml.focus()}),m.fixAll.addEventListener("click",wo),m.toastAction.addEventListener("click",()=>{dr()}),m.theme.addEventListener("click",()=>pr(document.documentElement.dataset.theme==="dark"?"light":"dark")),V.forEach((r,t)=>{let i=A(`tab-${r}`);i.addEventListener("click",()=>de(r)),i.addEventListener("keydown",a=>{let o={ArrowRight:1,ArrowLeft:-1}[a.key];o&&(a.preventDefault(),de(V[(t+o+V.length)%V.length],!0)),a.key==="Home"&&(a.preventDefault(),de(V[0],!0)),a.key==="End"&&(a.preventDefault(),de(V[V.length-1],!0))})});let e=null;try{e=localStorage.getItem("kubementor-theme")}catch{}pr(e||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));let n=rr(location.hash);n!==null?(m.sampleDesc.textContent="Loaded from a share link. The YAML was in the link itself; nothing was downloaded from a server.",X(n,{baseline:!0})):cr(Se[0].id),document.body.dataset.ready="true"}$o();})();
+</script>
+</body>
+</html>

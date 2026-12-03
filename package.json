@@ -5,18 +5,28 @@
   "type": "module",
   "license": "MIT",
   "author": "Brando Marzio Sabatini",
-  "repository": { "type": "git", "url": "https://github.com/brandosabatini/kubementor.git" },
-  "bin": { "kubementor": "bin/kubementor.mjs" },
-  "engines": { "node": ">=20" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brandosabatini/kubementor.git"
+  },
+  "bin": {
+    "kubementor": "bin/kubementor.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "node --test \"tests/unit/*.test.mjs\"",
     "test:e2e": "playwright test",
     "test:all": "npm test && npm run test:e2e",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "build": "node scripts/build-standalone.mjs",
+    "pretest:e2e": "npm run build"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
-    "@playwright/test": "^1.49.0"
+    "@playwright/test": "^1.49.0",
+    "esbuild": "^0.24.2"
   }
 }

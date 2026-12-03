@@ -25,12 +25,19 @@ Paste Kubernetes YAML and get a mentor: plain-English explanations, the bugs tha
 
 ## "Try it out" links
 
-- Live demo: https://brandosabatini.github.io/kubementor/
-- Source code: https://github.com/brandosabatini/kubementor
+- Try it (single offline file, download and double-click): https://github.com/brandosabatini/kubementor/blob/main/dist/kubementor.html
+- Source code and setup steps: https://github.com/brandosabatini/kubementor
+- Demo video: (add your YouTube/Vimeo link here if you record one)
 
 ## Built with (tags)
 
-javascript, html5, css3, kubernetes, yaml, js-yaml, svg, node.js, playwright, axe-core, github-actions, github-pages, accessibility
+javascript, html5, css3, kubernetes, yaml, js-yaml, svg, node.js, esbuild, playwright, axe-core, github-actions, accessibility
+
+## Setup steps for judges (paste into the description or the "Try it out" note)
+
+1. Open https://github.com/brandosabatini/kubementor/blob/main/dist/kubementor.html and click "Download raw file".
+2. Double-click the downloaded file. It runs entirely in your browser, offline.
+3. Or from source: `git clone https://github.com/brandosabatini/kubementor && cd kubementor && npm start`, then open http://127.0.0.1:4173
 
 ---
 
@@ -62,10 +69,10 @@ Students and junior engineers learning Kubernetes, bootcamp and university instr
 
 ## How I built it
 
-- **Plain HTML, CSS and JavaScript ES modules**, with no framework and no build step, so it loads instantly, works offline once loaded and is hosted free on GitHub Pages.
+- **Plain HTML, CSS and JavaScript ES modules**, with no framework and no build step, so the entire app builds into one 130 KB HTML file that works offline when you double-click it.
 - **A pure analysis engine** (`src/core/`) shared by the web app and the Node CLI: a parser that keeps per-document line numbers and reports YAML errors without hiding the other documents, a path-to-line locator, 26 data-driven rules that see all resources at once (so cross-resource bugs are detectable), a fix engine, a graph builder and an explainer.
 - **Safe fixes:** each fix runs on a fresh parse, then the whole file is re-checked until nothing fixable remains. Tests prove every fix removes its own finding, never lowers the score and is idempotent. Fixes that need a human decision, like which image version to pin, are deliberately not automated.
-- **Quality:** 52 unit tests and 19 Playwright browser tests on desktop and phone, including axe-core accessibility scans of every tab in light and dark mode, an XSS test with a malicious share link, and a test that the page makes no outside network requests. GitHub Actions runs everything on every push and deploys to Pages.
+- **Quality:** 52 unit tests and 20 Playwright browser tests on desktop and phone, including the single-file build opened from disk, including axe-core accessibility scans of every tab in light and dark mode, an XSS test with a malicious share link, and a test that the page makes no outside network requests. GitHub Actions runs everything on every push.
 
 ## Challenges I ran into
 
@@ -107,7 +114,7 @@ It only sees what is in the file, so objects defined elsewhere are reported as t
 
 ## Demo video script (about 2 minutes, optional but encouraged)
 
-1. **0:00–0:15.** "I wrote a Kubernetes book for beginners. The question I get most is: it applied with no errors, so why doesn't it work? This is KubeMentor." Show the live URL.
+1. **0:00–0:15.** "I wrote a Kubernetes book for beginners. The question I get most is: it applied with no errors, so why doesn't it work? This is KubeMentor." Double-click kubementor.html to open it.
 2. **0:15–0:45.** The first example loads: score 24. Open "Why it matters" on *Service routes to no Pods*. Click the resource tag to jump to line 30.
 3. **0:45–1:05.** Traffic map tab: two red dashed links, "Pods · missing app=frontend". "Kubernetes would accept this file."
 4. **1:05–1:25.** Click **Fix 11 issues automatically**: score 94, Changes tab shows the diff, map now flows end to end. Mention the image tag is left for a human.

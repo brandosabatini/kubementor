@@ -6,11 +6,11 @@
 
 **Paste a Kubernetes manifest. Get a plain-English explanation, a review of the mistakes beginners make, a map of how traffic reaches your Pods, and one-click fixes that explain themselves.**
 
-[**▶ Try the live demo**](https://brandosabatini.github.io/kubementor/) · [Screenshots](#a-60-second-tour) · [Run it locally](#run-it-locally) · [CLI](#use-it-in-ci) · [How it works](#how-it-works)
+[**▶ Try it: download one file, double-click**](#try-it-in-30-seconds) · [Screenshots](#a-60-second-tour) · [Run it locally](#run-it-locally) · [CLI](#use-it-in-ci) · [How it works](#how-it-works)
 
 [![CI](https://github.com/brandosabatini/kubementor/actions/workflows/ci.yml/badge.svg)](https://github.com/brandosabatini/kubementor/actions/workflows/ci.yml)
 ![Runs in the browser](https://img.shields.io/badge/runs-100%25%20in%20your%20browser-0b6b49)
-![Tests](https://img.shields.io/badge/tests-52%20unit%20%2B%2019%20browser-3a6df0)
+![Tests](https://img.shields.io/badge/tests-52%20unit%20%2B%2020%20browser-3a6df0)
 ![License MIT](https://img.shields.io/badge/license-MIT-2ea44f)
 
 </div>
@@ -89,9 +89,16 @@ Five built-in examples each teach one lesson: *My first web app*, *Production-re
 
 Cross-resource checks (Service ↔ Pods, Ingress ↔ Service, HPA ↔ workload) are the ones single-object linters cannot do and the ones beginners lose hours on.
 
+## Try it in 30 seconds
+
+The whole app is a single offline HTML file: no install, no server, no account.
+
+1. Open [`dist/kubementor.html`](dist/kubementor.html) and click **Download raw file** (the download icon at the top right of the file view).
+2. Double-click the downloaded file. It opens in your browser and works offline.
+
 ## Run it locally
 
-No build step and no runtime dependencies. You need Node.js 20+ only for the dev server and tests.
+No build step needed for development and no runtime dependencies. You need Node.js 20+ only for the dev server and tests.
 
 ```bash
 git clone https://github.com/brandosabatini/kubementor.git
@@ -135,7 +142,8 @@ YAML text ──► parse.js ──► analyze.js ──► findings + score ─
 
 ```bash
 npm test             # 52 unit tests: parser, every rule and fix, graph, explainer, cron, diff, share links, CLI
-npm run test:e2e     # 19 Playwright tests: real Chromium, desktop + phone, axe accessibility scans, XSS, no network calls
+npm run test:e2e     # 20 Playwright tests: real Chromium, desktop + phone, the single-file build from disk, axe accessibility scans, XSS, no network calls
+npm run build        # rebuilds dist/kubementor.html (single offline file)
 npm run screenshots  # regenerates every image in docs/screenshots from the real app
 ```
 
